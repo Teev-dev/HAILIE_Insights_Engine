@@ -13,7 +13,7 @@ from typing import Dict, List, Optional
 
 from scipy.stats import percentileofscore
 
-from tsm_measures import TP_CODES, TP_DESCRIPTIONS
+from tsm_measures import OVERALL_SATISFACTION, TP_CODES, TP_DESCRIPTIONS, ranking_measures
 
 # Smallest peer group (including the provider itself) a size/region filter may
 # produce. Below this, percentiles and quartiles move too far on a single
@@ -127,8 +127,11 @@ class TSMAnalytics:
                            size_band: Optional[str] = None, region: Optional[str] = None,
                            include_provider_codes: Optional[List[str]] = None) -> Dict:
         """
-        Calculate provider rankings using pre-calculated percentiles
-        Now supports dataset-specific rankings for LCRA/LCHO isolation
+        Rank providers by the plain average of their raw scores on the
+        ranking measures (tsm_measures.ranking_measures): every measure that
+        applies to the dataset except overall satisfaction, each with equal
+        weight. A measure a provider has no score for is left out of that
+        provider's average. Rankings are isolated by dataset_type.
 
         size_band / region restrict the ranking to that peer group within
         dataset_type; include_provider_codes keeps the selected provider(s) in
@@ -143,14 +146,15 @@ class TSMAnalytics:
             if filtered_df.empty:
                 return {"error": "No provider data available"}
             
-            # Calculate composite scores from the pre-calculated data
+            # Average each provider's raw scores over the ranking measures
+            rank_codes = ranking_measures(dataset_type)
             provider_scores = {}
             
             for _, row in filtered_df.iterrows():
                 provider_code = row['provider_code']
                 tp_values = []
                 
-                for tp_col in self.tp_codes:
+                for tp_col in rank_codes:
                     if tp_col in row.index:
                         value = row[tp_col]
                         # Use try-except to safely handle value checking and conversion
@@ -169,9 +173,6 @@ class TSMAnalytics:
                     provider_scores[provider_code] = {
                         'score': composite_score,
                         'measures_count': len(tp_values),
-                        'individual_scores': {self.tp_codes[i]: tp_values[i] 
-                                            for i in range(len(tp_values)) 
-                                            if i < len(self.tp_codes) and i < len(tp_values)}
                     }
             
             # Sort and rank providers
@@ -216,7 +217,8 @@ class TSMAnalytics:
                     'quartile': quartile,
                     'quartile_color': quartile_color,
                     'total_providers': total_providers,
-                    'measures_count': provider_scores[provider]['measures_count']
+                    'measures_count': provider_scores[provider]['measures_count'],
+                    'measures_possible': len(rank_codes)
                 }
             
             return rankings
@@ -229,7 +231,13 @@ class TSMAnalytics:
         Calculate year-over-year momentum: compare the latest year with the
         year before it. The latest year is the one bound to this instance, or
         LATEST_DATA_YEAR when none is bound.
-        Identifies which measures improved/declined and overall trajectory
+
+        The headline is the change in overall satisfaction, reported as its
+        own measure. The average change (year_over_year_change) covers the
+        other measures only (tsm_measures.ranking_measures), each with equal
+        weight, and the improved/declined lists are drawn from those. If
+        overall satisfaction has no score in one of the two years, the average
+        of the other measures becomes the headline (headline_basis says which).
         """
         latest_year = self.year if self.year is not None else LATEST_DATA_YEAR
         prior_year = latest_year - 1
@@ -284,33 +292,43 @@ class TSMAnalytics:
                     'disabled': True
                 }
             
-            # Calculate average change
-            avg_change = np.mean([m['change'] for m in measure_changes.values()])
+            # Overall satisfaction is the headline; the average covers the rest.
+            overall = measure_changes.get(OVERALL_SATISFACTION)
+            other_changes = {tp: measure_changes[tp] for tp in ranking_measures(dataset_type)
+                             if tp in measure_changes}
+            avg_change = (float(np.mean([m['change'] for m in other_changes.values()]))
+                          if other_changes else 0.0)
+            if overall is not None:
+                headline_change = float(overall['change'])
+                headline_basis = "overall_satisfaction"
+            else:
+                headline_change = avg_change
+                headline_basis = "other_measures"
             
             # Identify improved and declined measures (threshold: 1 point)
-            improved = [(tp, data) for tp, data in measure_changes.items() if data['change'] > 1.0]
-            declined = [(tp, data) for tp, data in measure_changes.items() if data['change'] < -1.0]
+            improved = [(tp, data) for tp, data in other_changes.items() if data['change'] > 1.0]
+            declined = [(tp, data) for tp, data in other_changes.items() if data['change'] < -1.0]
             
             # Sort by magnitude of change
             improved.sort(key=lambda x: x[1]['change'], reverse=True)
             declined.sort(key=lambda x: x[1]['change'])
             
             # Determine direction and messaging
-            if avg_change > 0.5:
+            if headline_change > 0.5:
                 direction = "up"
                 momentum_icon = "↗️"
                 momentum_color = "#1F94A3"
-                momentum_text = f"Improving (+{avg_change:.1f} points avg)"
-            elif avg_change < -0.5:
+                momentum_text = f"Higher than last year (+{headline_change:.1f} points)"
+            elif headline_change < -0.5:
                 direction = "down"
                 momentum_icon = "↘️"
                 momentum_color = "#C85C4A"
-                momentum_text = f"Declining ({avg_change:.1f} points avg)"
+                momentum_text = f"Lower than last year ({headline_change:.1f} points)"
             else:
                 direction = "stable"
                 momentum_icon = "→"
                 momentum_color = "#D8A62A"
-                momentum_text = "Stable performance"
+                momentum_text = "About the same as last year"
             
             return {
                 'direction': direction,
@@ -318,11 +336,16 @@ class TSMAnalytics:
                 'momentum_icon': momentum_icon,
                 'momentum_color': momentum_color,
                 'year_over_year_change': avg_change,
+                'headline_change': headline_change,
+                'headline_basis': headline_basis,
+                'overall_satisfaction_change': float(overall['change']) if overall is not None else None,
+                'overall_satisfaction_prior': float(overall['score_prior']) if overall is not None else None,
+                'overall_satisfaction_latest': float(overall['score_latest']) if overall is not None else None,
                 'improved_measures': [{'code': tp, 'description': data['description'], 'change': data['change']}
                                      for tp, data in improved[:3]],
                 'declined_measures': [{'code': tp, 'description': data['description'], 'change': data['change']}
                                      for tp, data in declined[:3]],
-                'total_measures_compared': len(measure_changes),
+                'total_measures_compared': len(other_changes),
                 'latest_year': latest_year,
                 'prior_year': prior_year,
                 'disabled': False
