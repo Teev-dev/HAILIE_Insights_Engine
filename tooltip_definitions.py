@@ -10,7 +10,7 @@ WHATS_NEW_MESSAGE = """\
 **What's new**: the 2026 results are here.
 - Your dashboard now uses the 2026 tenant satisfaction results, so your ranking, scores and top priority all reflect the latest data.
 - Momentum now shows how your 2026 results compare with 2025, where results are available for both years.
-- Labels on the Priority Matrix chart are now placed so they no longer overlap each other, the points or the quadrant labels.
+- We have added notes on reading results fairly, including survey method, landlord context and margin of error.
 - You can now narrow your peer group to landlords of a similar size or region, and compare up to three providers side by side.
 """
 
@@ -169,7 +169,7 @@ class TooltipDefinitions:
 
 - **Your Rank**: how you compare with other housing providers
 - **Your Momentum**: how your results have changed since last year
-- **Your Priority**: the most important area to focus on
+- **Your Priority**: the measure to look at first
 
 For a fuller explanation, open the dropdown underneath each card.
 """
@@ -202,7 +202,39 @@ Both are published by the Regulator of Social Housing alongside each landlord's 
 **Small groups**
 
 If a group would contain too few landlords, a single result could move everyone's position sharply. In that case the full peer group is used instead and the dashboard tells you so.
+
+**What the filters do not cover**
+
+Size and region are the only filters at present. They do not account for survey collection method, the type of homes or tenant demographics, so weigh those differences yourself.
 """
+
+    FAIR_READING_TITLE = "Read these results with care"
+
+    @staticmethod
+    def get_fair_reading_notes():
+        """Text for the "Read these results with care" expander."""
+        return """
+- **Landlords survey in different ways.** Each landlord chooses how to run its survey: by phone, online, by post, face to face or a mix. The Regulator of Social Housing publishes results by collection method, and average scores differ between methods. It describes the method used as fundamental context for assessing a landlord's scores ([2025/26 headline report](https://www.gov.uk/government/statistics/tenant-satisfaction-measures-202526/tenant-satisfaction-measures-202526-headline-report)). This tool compares published scores as they are. It does not adjust for how they were collected.
+- **Landlords work in different circumstances.** Homes, neighbourhoods and tenant populations differ, and so does how hard it is to deliver a good service. This tool does not adjust for the age or type of homes, local deprivation or who the tenants are. A lower score is not, on its own, evidence of a worse landlord.
+- **Every score has a margin of error.** Each score comes from a survey. A gap of a few points between you and your peers, or between this year and last, may not be a real difference.
+- **A link is not a cause.** Your Priority reflects where you rank lowest and how closely each measure moves with overall satisfaction across landlords. It does not prove that improving that measure will raise overall satisfaction.
+- **Scores are a starting point.** Use them to decide where to look. Then visit, talk to tenants and staff, check your own records and build your plan from that. Do not base a strategy on these scores alone.
+"""
+
+    @staticmethod
+    def get_priority_explanation():
+        """Closing lines of the "How Priority Works" expander."""
+        return """
+**Why this is your priority**: This measure combines the most room to improve with a strong link to overall satisfaction. Check it against your own evidence before acting.
+
+**What to do next**: treat this as a prompt. Check it against your own performance reporting, complaints and what tenants and staff tell you. If your evidence agrees, act. If it does not, trust your evidence and look at the next measure.
+"""
+
+    @staticmethod
+    def get_significance_note():
+        """Caption under the correlation table."""
+        return ("Statistically significant means the pattern is unlikely to be chance. "
+                "It does not mean one measure causes the other.")
 
     @staticmethod
     def get_comparison_overview():
@@ -267,13 +299,13 @@ This view is for executives responsible for more than one registered provider.
                 **How priority is calculated:**
                 • Combines improvement potential with correlation to overall satisfaction (TP01)
                 • Higher potential + stronger correlation = higher priority
-                • Identifies where effort will have maximum impact
+                • Suggests where to look first
                 
                 **Priority levels:**
                 • **Critical**: >70 weighted score - immediate action needed
-                • **High**: 50-70 score - high impact improvement area
-                • **Medium**: 30-50 score - moderate impact area
-                • **Low**: <30 score - lower impact area
+                • **High**: 50-70 score - a strong candidate to look at first
+                • **Medium**: 30-50 score - worth a look
+                • **Low**: <30 score - lower on the list
                 
                 **Improvement potential**: How much you could improve based on peer performance (100% - your percentile)
                 **TP01 correlation**: How strongly this measure relates to overall satisfaction
@@ -306,14 +338,14 @@ This view is for executives responsible for more than one registered provider.
                 **What correlation shows:**
                 • Measures how strongly each satisfaction area relates to overall satisfaction (TP01)
                 • Ranges from -1 to +1 (stronger correlations closer to +1 or -1)
-                • Helps identify which areas have biggest impact on tenant satisfaction
+                • Shows which measures move most closely with overall satisfaction across landlords
                 
                 **Correlation strength:**
-                • **Strong (>0.7)**: Major impact on overall satisfaction
-                • **Moderate (0.4-0.7)**: Noticeable impact
-                • **Weak (<0.4)**: Limited impact
+                • **Strong (>0.7)**: Moves closely with overall satisfaction
+                • **Moderate (0.4-0.7)**: Moves with it to some extent
+                • **Weak (<0.4)**: Little link
                 
-                **Why it matters**: Focus on areas with strong correlations for maximum impact on tenant satisfaction.
+                **Why it matters**: A strong link makes a measure worth checking first. It does not prove that improving it will raise overall satisfaction.
                 """
             },
             'improvement_potential': {
@@ -338,12 +370,12 @@ This view is for executives responsible for more than one registered provider.
                 """
                 **How weighted priority works:**
                 • Combines improvement potential × correlation strength with overall satisfaction
-                • Identifies areas where improvement will have maximum impact
+                • Suggests where to look first
                 • Higher scores = higher priority for action
                 
                 **Formula**: (Improvement Potential × 0.6) + (Correlation Strength × 100 × 0.4)
                 
-                **Why this matters**: Helps you focus limited resources on areas that will improve overall tenant satisfaction most effectively.
+                **Why this matters**: Helps you decide which measures to look at first.
                 """
             },
             'quartile': {

@@ -6,18 +6,19 @@ A Streamlit web application that transforms UK government TSM (Tenant Satisfacti
 
 ## Overview
 
-HAILIE Insights Engine delivers instant analytics from pre-processed TSM 2024-2025 government data, supporting both LCRA (Low Cost Rental Accommodation) and LCHO (Low Cost Home Ownership) providers with dataset-specific peer comparisons.
+HAILIE Insights Engine delivers instant analytics from pre-processed TSM government data for 2024 to 2026, supporting both LCRA (Low Cost Rental Accommodation) and LCHO (Low Cost Home Ownership) providers with dataset-specific peer comparisons.
 
 ## Key Features
 
 - **Your Rank**: Position vs similar providers with color-coded quartile indicators
-- **Your Momentum**: 12-month performance trajectory using directional arrows (ready for 2026 when multi-year data available)
-- **Your Priority**: Single most critical area to improve based on data correlation analysis
+- **Your Momentum**: How your 2026 results compare with 2025, where a provider has results for both years
+- **Your Priority**: The measure to look at first. Each measure is scored 60% on room to improve (100 minus the provider's percentile among peers) and 40% on how closely it moves with overall satisfaction across providers. A link is not a cause: the result is a prompt to investigate, not a prediction
 
 ## Dataset Support
 
-- **LCRA Providers**: 355 organizations with full TP01-TP12 satisfaction measures
-- **LCHO Providers**: 56 organizations with TP01, TP05-TP12 measures (repairs metrics TP02-TP04 not applicable)
+- **LCRA Providers**: 349 providers in the 2026 data, with full TP01-TP12 satisfaction measures
+- **LCHO Providers**: 60 providers in the 2026 data, with TP01, TP05-TP12 measures (repairs metrics TP02-TP04 not applicable)
+- **Distinct landlords**: 356 in the 2026 data. Some report in both datasets and are compared within each separately
 - **Automatic Detection**: System automatically identifies provider type and compares within appropriate peer group
 - **Isolated Analytics**: Rankings and percentiles calculated within dataset type only
 
@@ -109,18 +110,18 @@ python build_analytics_db_v2.py
 
 | Code | Description |
 |------|-------------|
-| TP01 | Overall satisfaction |
-| TP02 | Satisfaction with repairs (LCRA only) |
-| TP03 | Time taken to complete most recent repair (LCRA only) |
-| TP04 | Satisfaction with time taken for repair (LCRA only) |
-| TP05 | Satisfaction that home is well-maintained |
-| TP06 | Satisfaction that home is safe |
-| TP07 | Landlord listens to residents' views |
-| TP08 | Landlord keeps residents informed |
-| TP09 | Landlord treats residents fairly |
-| TP10 | Approach to handling complaints |
-| TP11 | Communal areas clean and well-maintained |
-| TP12 | Approach to handling anti-social behaviour |
+| TP01 | Overall satisfaction with the service |
+| TP02 | Satisfaction with the overall repairs service (LCRA only) |
+| TP03 | Satisfaction with the time taken to complete most recent repair (LCRA only) |
+| TP04 | Satisfaction that the home is well maintained (LCRA only) |
+| TP05 | Satisfaction that the home is safe |
+| TP06 | Satisfaction that the landlord listens to tenant views and acts upon them |
+| TP07 | Satisfaction that the landlord keeps tenants informed |
+| TP08 | Agreement that the landlord treats tenants fairly and with respect |
+| TP09 | Satisfaction with the landlord's approach to complaints handling |
+| TP10 | Satisfaction that communal areas are kept clean and well maintained |
+| TP11 | Satisfaction that the landlord makes a positive contribution to the neighbourhood |
+| TP12 | Satisfaction with the landlord's approach to handling anti-social behaviour |
 
 ## Color Scheme
 
