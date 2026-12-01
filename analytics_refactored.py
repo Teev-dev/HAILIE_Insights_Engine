@@ -18,8 +18,9 @@ from tsm_measures import OVERALL_SATISFACTION, TP_CODES, TP_DESCRIPTIONS, rankin
 # Smallest peer group (including the provider itself) a size/region filter may
 # produce. Below this the filter is not applied and the full dataset peer group
 # is used instead. Set to 5 by the owner on 1 December 2026 (ADR-005, decision
-# 6). 5 is a floor: it must not be lowered, for any dataset, for data
-# validation and reliability. In groups near this size one provider's result
+# 6). 5 is a floor: it must not be lowered, for any dataset, for statistical
+# reliability. Below 5, one provider's result moves every percentile and
+# quartile too far for the comparison to be dependable. In groups near this size one provider's result
 # moves every position noticeably; that is an expected limitation, stated on
 # the dashboard and in the use policy, not a reason to hide the group.
 MIN_PEER_GROUP_SIZE = 5

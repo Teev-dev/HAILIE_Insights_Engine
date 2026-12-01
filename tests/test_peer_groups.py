@@ -145,7 +145,7 @@ class PeerGroupAnalyticsTests(unittest.TestCase):
 
     def test_minimum_peer_group_size_is_five(self):
         # Owner's decision, 1 December 2026 (ADR-005, decision 6). 5 is a floor:
-        # do not lower it, for data validation and reliability.
+        # do not lower it, for statistical reliability.
         self.assertEqual(MIN_PEER_GROUP_SIZE, 5)
 
     def test_resolve_peer_group_applies_a_group_of_five_to_nine(self):

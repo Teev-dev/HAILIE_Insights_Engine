@@ -74,7 +74,7 @@ At the minimum of 5, every method group is usable except LCRA SMS (2) and LCHO f
 
 5. **Rank, percentiles and Priority are recalculated within the chosen group.** Per-measure percentiles for a filtered group are computed at query time (`_peer_percentiles()`); the pre-calculated `calculated_percentiles` table is still used when no filter is applied.
 
-6. **Minimum group of 5 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord, for every filter and every dataset. A smaller group falls back to the whole dataset and the dashboard says so. **5 is a floor and must not be lowered**, for data validation and reliability: a narrowed peer group of fewer than 5 landlords is never used.
+6. **Minimum group of 5 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord, for every filter and every dataset. A smaller group falls back to the whole dataset and the dashboard says so. **5 is a floor and must not be lowered**, for statistical reliability: below 5, one landlord's result moves every percentile and quartile too far for the comparison to be dependable. A narrowed peer group of fewer than 5 landlords is never used.
 
    *Known exception, not yet resolved.* The COMBINED dataset has only 2 providers in each year (2024 to 2026). With no filter, they are ranked against each other, which is a comparison below the floor. This predates the decision and is an open question below.
 
