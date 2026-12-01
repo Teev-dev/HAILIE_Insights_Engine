@@ -97,13 +97,15 @@ class AppTests(unittest.TestCase):
         self.assertIn(meta["collection_method"], COLLECTION_METHODS)
         self.assertIsInstance(meta["margin_of_error"], float)
 
-    def test_every_method_has_a_plain_label(self):
+    def test_every_label_is_the_regulators_own_term(self):
         labels = TooltipDefinitions.COLLECTION_METHOD_LABELS
         self.assertEqual(set(labels), set(COLLECTION_METHODS))
+        for method, label in labels.items():
+            self.assertEqual(label, method)
 
     def test_badge_shows_the_plain_label(self):
         badge = ExecutiveDashboard.collection_method_badge("Face to face")
-        self.assertIn("Face-to-face survey", badge)
+        self.assertIn(">Face to face</span>", badge)
         self.assertIn("method-badge", badge)
         self.assertEqual(ExecutiveDashboard.collection_method_badge(None), "")
 

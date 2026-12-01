@@ -181,13 +181,14 @@ For a fuller explanation, open the dropdown underneath each card.
     }
 
     # Badge text for each predominant collection method (tsm_measures.COLLECTION_METHODS).
+    # The Regulator's own terms, unchanged: do not reword them.
     COLLECTION_METHOD_LABELS = {
-        'Telephone': 'Telephone survey',
-        'Internet': 'Online survey',
-        'Postal': 'Postal survey',
-        'Face to face': 'Face-to-face survey',
-        'SMS': 'Text message survey',
-        'Other': 'Other survey method',
+        'Telephone': 'Telephone',
+        'Internet': 'Internet',
+        'Postal': 'Postal',
+        'Face to face': 'Face to face',
+        'SMS': 'SMS',
+        'Other': 'Other',
         'No predominant method': 'No predominant method',
     }
 
@@ -203,9 +204,9 @@ For a fuller explanation, open the dropdown underneath each card.
     def get_collection_method_help():
         """Text for the "About the survey method" expander."""
         return """
-The label beside a landlord's name shows how it mainly collected its tenant survey responses, as published by the Regulator of Social Housing. A method is shown when it gave more than half of the responses. Otherwise the label reads **No predominant method**, the Regulator's own wording.
+The label beside a landlord's name shows how it mainly collected its tenant survey responses, as published by the Regulator of Social Housing. A method is shown when it gave more than half of the responses. Otherwise the label reads **No predominant method**. The labels are the Regulator's own terms.
 
-**Survey method affects scores.** In the Regulator's 2025/26 results, average overall satisfaction was 84.5% for postal surveys, 79.8% face to face, 71.2% by telephone and 62.5% online. Landlords that used the same method are easier to compare fairly.
+**Survey method affects scores.** In the Regulator's 2025/26 results, average overall satisfaction was 84.5% for postal surveys, 79.8% face to face, 71.2% by telephone and 62.5% by internet. Landlords that used the same method are easier to compare fairly.
 
 The scores, ranks and priorities on this dashboard are not adjusted for survey method.
 """
