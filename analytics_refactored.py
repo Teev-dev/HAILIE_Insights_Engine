@@ -316,17 +316,17 @@ class TSMAnalytics:
             # Determine direction and messaging
             if headline_change > 0.5:
                 direction = "up"
-                momentum_icon = "↗️"
+                momentum_icon = "\u2197\ufe0e"  # text arrow, never an emoji
                 momentum_color = "#1F94A3"
                 momentum_text = f"Higher than last year (+{headline_change:.1f} points)"
             elif headline_change < -0.5:
                 direction = "down"
-                momentum_icon = "↘️"
+                momentum_icon = "\u2198\ufe0e"  # text arrow, never an emoji
                 momentum_color = "#C85C4A"
                 momentum_text = f"Lower than last year ({headline_change:.1f} points)"
             else:
                 direction = "stable"
-                momentum_icon = "→"
+                momentum_icon = "\u2192\ufe0e"  # text arrow, never an emoji
                 momentum_color = "#D8A62A"
                 momentum_text = "About the same as last year"
             

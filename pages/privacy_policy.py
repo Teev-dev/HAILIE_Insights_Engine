@@ -2,7 +2,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Privacy and Use Policy | HAILIE TSM Insights",
-    page_icon="🔒",
+    page_icon=":material/lock:",
     layout="centered"
 )
 
