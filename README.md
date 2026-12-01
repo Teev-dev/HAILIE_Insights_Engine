@@ -10,8 +10,8 @@ HAILIE Insights Engine delivers instant analytics from pre-processed TSM governm
 
 ## Key Features
 
-- **Your Rank**: Position vs similar providers with color-coded quartile indicators
-- **Your Momentum**: How your 2026 results compare with 2025, where a provider has results for both years
+- **Your Rank**: Position among peers, from the plain average of a provider's scores on the individual satisfaction measures (TP02-TP12 for LCRA, TP05-TP12 for LCHO). Overall satisfaction (TP01) is not part of the average
+- **Your Momentum**: The change in overall satisfaction (TP01) from 2025 to 2026, with the average change across the other measures beneath it, where a provider has results for both years
 - **Your Priority**: The measure to look at first. Each measure is scored 60% on room to improve (100 minus the provider's percentile among peers) and 40% on how closely it moves with overall satisfaction across providers. A link is not a cause: the result is a prompt to investigate, not a prediction
 
 ## Dataset Support

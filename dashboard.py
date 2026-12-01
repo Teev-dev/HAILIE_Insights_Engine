@@ -56,6 +56,23 @@ def _corr_label(strength: float) -> str:
     return "Negligible"
 
 
+def _momentum_lines(momentum: Dict) -> tuple[str, str]:
+    """Label for the Momentum headline, and the line about the other measures.
+
+    The headline is the change in overall satisfaction. When a provider has no
+    overall satisfaction score for both years, the average of the other
+    measures is the headline instead and there is no second line.
+    """
+    years = f"{momentum.get('latest_year', 2026)} vs {momentum.get('prior_year', 2025)}"
+    compared = momentum.get('total_measures_compared', 0)
+    if momentum.get('headline_basis') == "other_measures":
+        return (f"Average of {compared} measures, {years}. "
+                "No overall satisfaction score for both years.", "")
+    return (f"Overall satisfaction, {years}",
+            f"Other measures: {momentum.get('year_over_year_change', 0):+.1f} points on average "
+            f"across {compared} measures")
+
+
 def _ordinal(value: float) -> str:
     """Whole-number ordinal for display, e.g. 21.4 -> '21st'."""
     n = int(round(value))
@@ -309,7 +326,7 @@ class ExecutiveDashboard:
                 )
                 st.markdown(f"**{provider_ranking['quartile']} Quartile**")
                 st.markdown(f"{provider_ranking['percentile']:.1f}th percentile")
-                st.caption(f"Based on {provider_ranking['measures_count']} satisfaction measures")
+                st.caption(f"Average of {provider_ranking['measures_count']} measures, not counting overall satisfaction")
             else:
                 # Desktop: Use custom HTML
                 quartile_class = f"quartile-{html.escape(provider_ranking['quartile'].lower())}"
@@ -326,7 +343,7 @@ class ExecutiveDashboard:
                         {quartile_name} Quartile ({provider_ranking['percentile']:.1f}th percentile)
                     </p>
                     <p style="font-size: 0.9rem; color: #6C7A89; margin-top: 0.5rem;">
-                        Based on {provider_ranking['measures_count']} satisfaction measures
+                        Average of {provider_ranking['measures_count']} measures, not counting overall satisfaction
                     </p>
                 </div>
                 """, unsafe_allow_html=True)
@@ -336,10 +353,10 @@ class ExecutiveDashboard:
                 st.markdown(metric_tooltips['ranking']['content'])
                 st.markdown(f"""
                 **Your specific ranking details:**
-                - **Your composite score**: {provider_ranking['score']:.1f}
+                - **Your average score**: {provider_ranking['score']:.1f}
                 - **Your percentile**: {provider_ranking['percentile']:.1f}% (better than {provider_ranking['percentile']:.1f}% of providers)
                 - **Quartile color coding**: {provider_ranking['quartile']} performance level
-                - **Measures included**: {provider_ranking['measures_count']} out of 12 possible TSM measures
+                - **Measures included**: {provider_ranking['measures_count']} of the {provider_ranking.get('measures_possible', provider_ranking['measures_count'])} measures that count towards your rank
                 """)
 
         # YOUR MOMENTUM
@@ -355,11 +372,14 @@ class ExecutiveDashboard:
                     )
                     st.caption("Insufficient multi-year data")
                 else:
+                    headline_label, other_line = _momentum_lines(momentum)
                     st.metric(
-                        label="Trend",
+                        label=headline_label,
                         value=momentum['momentum_text'],
-                        delta=f"{momentum['year_over_year_change']:+.1f} pts avg"
+                        delta=None
                     )
+                    if other_line:
+                        st.caption(other_line)
             else:
                 # Desktop: Use custom HTML
                 if momentum.get('disabled', False):
@@ -389,6 +409,7 @@ class ExecutiveDashboard:
                     mom_color = html.escape(str(momentum['momentum_color']))
                     mom_icon = html.escape(str(momentum['momentum_icon']))
                     mom_text = html.escape(str(momentum['momentum_text']))
+                    headline_label, other_line = (html.escape(line) for line in _momentum_lines(momentum))
                     card_html = f"""
                     <div class="metric-card">
                         <p class="metric-label">YOUR MOMENTUM</p>
@@ -399,13 +420,13 @@ class ExecutiveDashboard:
                             {mom_text}
                         </p>
                         <p style="font-size: 0.9rem; color: #6C7A89; margin-bottom: 0.25rem;">
-                            <strong>{momentum.get('latest_year', 2026)} vs {momentum.get('prior_year', 2025)}:</strong> {momentum['year_over_year_change']:+.1f} points average
+                            <strong>{headline_label}</strong>
                         </p>
                         <p style="font-size: 0.8rem; color: #6C7A89; margin-bottom: 0.5rem;">
-                            {momentum.get('total_measures_compared', 0)} measures compared
+                            {other_line}
                         </p>
                         <p style="font-size: 0.9rem; font-weight: 600; color: #1F2933; margin-top: 0.5rem; margin-bottom: 0.5rem;">
-                            Your {momentum.get('latest_year', 2026)} vs {momentum.get('prior_year', 2025)} performance:
+                            Largest changes:
                         </p>
                     """
 
@@ -436,15 +457,21 @@ class ExecutiveDashboard:
                     **Current status**: Insufficient multi-year data for this provider.
 
                     **What momentum shows when available**:
-                    - Year-over-year performance changes
-                    - Which measures improved or declined
-                    - Overall trajectory (improving, stable, or declining)
+                    - Whether overall satisfaction is higher or lower than last year
+                    - The average change across the other measures
+                    - Which measures rose or fell
                     """)
                 else:
+                    if momentum.get('overall_satisfaction_change') is not None:
+                        overall_detail = (f"{momentum['overall_satisfaction_prior']:.1f} to "
+                                          f"{momentum['overall_satisfaction_latest']:.1f} "
+                                          f"({momentum['overall_satisfaction_change']:+.1f} points)")
+                    else:
+                        overall_detail = "no score for both years"
                     st.markdown(f"""
-                    **Your {momentum.get('latest_year', 2026)} vs {momentum.get('prior_year', 2025)} performance:**
-                    - **Overall change**: {momentum['year_over_year_change']:+.1f} points average
-                    - **Measures compared**: {momentum.get('total_measures_compared', 0)} satisfaction measures
+                    **Your {momentum.get('latest_year', 2026)} vs {momentum.get('prior_year', 2025)} results:**
+                    - **Overall satisfaction**: {overall_detail}
+                    - **Other measures**: {momentum['year_over_year_change']:+.1f} points on average across {momentum.get('total_measures_compared', 0)} measures
                     """)
                     
                     # Show improved measures
@@ -1175,8 +1202,7 @@ class ExecutiveDashboard:
             if momentum.get('disabled', False):
                 mom_detail = "No prior-year results to compare"
             else:
-                mom_detail = (f"{momentum.get('latest_year', 2026)} vs {momentum.get('prior_year', 2025)}, "
-                              f"{momentum.get('total_measures_compared', 0)} measures")
+                mom_detail = ". ".join(line for line in _momentum_lines(momentum) if line)
 
             if "error" in priority:
                 _report_internal_error("comparison priority error", priority.get("error"))
@@ -1199,7 +1225,7 @@ class ExecutiveDashboard:
                         <p class="compare-section-label">Rank</p>
                         <p class="compare-headline">#{ranking['rank']} <span style="font-size: 0.95rem; font-weight: 500; color: #6C7A89;">of {ranking['total_providers']}</span></p>
                         <p class="compare-detail" style="color: {quartile_color}; font-weight: 600;">{quartile_name} quartile ({_ordinal(ranking['percentile'])} percentile)</p>
-                        <p class="compare-detail">Average score {ranking['score']:.1f} across {ranking['measures_count']} measures</p>
+                        <p class="compare-detail">Average score {ranking['score']:.1f} across {ranking['measures_count']} measures, not counting overall satisfaction</p>
                     </div>
                     <div class="compare-section">
                         <p class="compare-section-label">Momentum</p>

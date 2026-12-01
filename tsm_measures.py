@@ -35,9 +35,24 @@ TP_DESCRIPTIONS: Dict[str, str] = {
 
 LCHO_EXCLUDED: Set[str] = {"TP02", "TP03", "TP04"}
 
+# Overall satisfaction is the outcome the other measures are read against. It
+# is left out of the average behind Your Rank and the average change behind
+# Your Momentum, and is reported on its own instead.
+RANKING_EXCLUDED: Set[str] = {"TP01"}
+OVERALL_SATISFACTION: str = "TP01"
+
 
 def applicable_measures(dataset_type: str) -> List[str]:
     """Return TP codes that apply to the given dataset type (LCRA or LCHO)."""
     if dataset_type == "LCHO":
         return [tp for tp in TP_CODES if tp not in LCHO_EXCLUDED]
     return list(TP_CODES)
+
+
+def ranking_measures(dataset_type: str) -> List[str]:
+    """Return the TP codes averaged for rank and momentum in a dataset type.
+
+    These are the measures that apply to the dataset, without overall
+    satisfaction: 11 for LCRA and COMBINED, 8 for LCHO.
+    """
+    return [tp for tp in applicable_measures(dataset_type) if tp not in RANKING_EXCLUDED]

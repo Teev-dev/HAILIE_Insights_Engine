@@ -9,7 +9,7 @@ Tooltip definitions for complex data metrics in the HAILIE TSM Dashboard
 WHATS_NEW_MESSAGE = """\
 **What's new**: the 2026 results are here.
 - Your dashboard now uses the 2026 tenant satisfaction results, so your ranking, scores and top priority all reflect the latest data.
-- Momentum now shows how your 2026 results compare with 2025, where results are available for both years.
+- Your Rank is now the average of the individual satisfaction measures and no longer counts overall satisfaction, so your position may have moved by a few places. Your Momentum now leads with the change in overall satisfaction.
 - We have added notes on reading results fairly, including survey method, landlord context and margin of error.
 - You can now narrow your peer group to landlords of a similar size or region, and compare up to three providers side by side.
 """
@@ -260,7 +260,8 @@ This view is for executives responsible for more than one registered provider.
                 'content':
                 """
                 **How ranking works:**
-                • Based on your average score across all TSM satisfaction measures (TP01-TP12)
+                • Based on the average of your scores on the individual satisfaction measures, each counted equally
+                • Overall satisfaction is not part of this average. It is shown on its own in Your Momentum and in the score tables
                 • Compares you against all other housing providers in the dataset
                 • Higher satisfaction scores = better ranking
                 
@@ -279,16 +280,16 @@ This view is for executives responsible for more than one registered provider.
                 'content':
                 """
                 **What momentum shows:**
-                • Tracks your performance trajectory over the past 12 months
-                • Compares your trend against peer averages
-                • Identifies if you're improving, stable, or declining
+                • The headline is the change in your overall satisfaction score since last year
+                • Beneath it is the average change across your other satisfaction measures, each counted equally
+                • The measures that rose or fell by more than one point are listed below that
                 
                 **Status meanings:**
-                • **↗️ Improving**: Your scores are trending upward consistently
-                • **→ Stable**: Performance remains consistent with minimal change
-                • **↘️ Declining**: Scores show a downward trend requiring attention
+                • **Higher than last year**: overall satisfaction rose by more than half a point
+                • **About the same as last year**: it moved by half a point or less
+                • **Lower than last year**: it fell by more than half a point
                 
-                **Note**: Momentum compares your latest year against the prior year. Providers with data in both years will see full trajectory analysis.
+                **Note**: Momentum compares your latest year with the year before, so it needs results for both. Every score has a margin of error, so a small change may not be a real difference.
                 """
             },
             'priority': {

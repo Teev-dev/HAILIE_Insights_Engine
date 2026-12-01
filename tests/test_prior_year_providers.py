@@ -202,6 +202,8 @@ class PriorYearAnalyticsTests(unittest.TestCase):
         s25 = self.dp.get_provider_scores(FLAGSHIP, year=2025, dataset_type="LCRA")
         s24 = self.dp.get_provider_scores(FLAGSHIP, year=2024, dataset_type="LCRA")
         merged = s25.merge(s24, on="tp_measure", suffixes=("_25", "_24"))
+        # Overall satisfaction is the headline and is not part of the average.
+        merged = merged[merged["tp_measure"] != "TP01"]
         expected = (merged["score_25"] - merged["score_24"]).mean()
         self.assertAlmostEqual(momentum["year_over_year_change"], expected, places=9)
 
@@ -231,7 +233,7 @@ class PriorYearAnalyticsTests(unittest.TestCase):
         momentum = TSMAnalytics(self.dp).calculate_momentum(None, BE_ONE, dataset_type="LCRA")
         self.assertFalse(momentum["disabled"])
         self.assertEqual((momentum["latest_year"], momentum["prior_year"]), (2026, 2025))
-        self.assertEqual(momentum["total_measures_compared"], 12)
+        self.assertEqual(momentum["total_measures_compared"], 11)
 
 
 class TiedRankTests(unittest.TestCase):
@@ -245,10 +247,15 @@ class TiedRankTests(unittest.TestCase):
         self.dp.close()
 
     def test_tied_providers_share_rank_percentile_and_quartile(self):
-        home, moat = self.rankings["L3076"], self.rankings["L0386"]  # Home Group, Moat Homes
-        self.assertAlmostEqual(home["score"], moat["score"], places=9)
-        for field in ("rank", "percentile", "quartile"):
-            self.assertEqual(home[field], moat[field], field)
+        # Find the tied groups in the data, so the test survives a data refresh.
+        by_score = {}
+        for entry in self.rankings.values():
+            by_score.setdefault(round(entry["score"], 9), []).append(entry)
+        tied_groups = [group for group in by_score.values() if len(group) > 1]
+        self.assertTrue(tied_groups, "expected at least one tie in the LCRA rankings")
+        for group in tied_groups:
+            for field in ("rank", "percentile", "quartile"):
+                self.assertEqual(len({entry[field] for entry in group}), 1, field)
 
     def test_ranks_either_side_of_a_tie_are_preserved(self):
         ordered = sorted(self.rankings.values(), key=lambda r: (r["rank"], -r["score"]))
