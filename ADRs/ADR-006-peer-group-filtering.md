@@ -43,7 +43,7 @@ The Regulator of Social Housing publishes three categories for each landlord on 
 
 5. **Rank, percentiles and Priority are recalculated within the chosen group.** Per-measure percentiles for a filtered group are computed at query time (`_peer_percentiles()`); the pre-calculated `calculated_percentiles` table is still used when no filter is applied.
 
-6. **Minimum group of 10 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord. A smaller group falls back to the whole dataset and the dashboard says so. The code comment gives the reason: below this, percentiles and quartiles move too far on a single landlord's result to support board reporting.
+6. **Minimum group of 10 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord. A smaller group falls back to the whole dataset and the dashboard says so. The code comment gives the reason for having a minimum: below it, percentiles and quartiles move too far on a single landlord's result to support board reporting. **The value 10 itself has no recorded source.** It first appears in commit `213bb47`, written in an AI-assisted session, and no document, ADR, test rationale or Regulator publication in this repository gives a basis for 10 over any other number. Treat it as a judgement made during implementation until it is confirmed or replaced.
 
 7. **Correlations stay dataset-wide.** The link between each measure and overall satisfaction is not recalculated for a filtered group, because a small group is not enough to measure it reliably. The dashboard says so.
 
@@ -76,7 +76,7 @@ Not recorded at the time. Reconstructed from the code:
 
 ## To confirm
 
-- That 10 is the intended minimum and should stay the same for LCHO, where it rules out most filters.
+- **The minimum group size.** Whether 10 is the right number, on what basis, and whether it should be the same for LCHO, where it rules out most filters.
 - Whether `landlord_type` should become a filter. RSH and HQN's review in December 2026 raised landlord type and supported housing as partial answers to "degree of difficulty".
 - That the reasoning quoted from code comments reflects the decision made at the time.
 
