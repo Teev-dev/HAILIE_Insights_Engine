@@ -182,7 +182,7 @@ See `MAINTENANCE.md` for the full annual update procedure.
    - a new runtime dependency or external service
    - a change to how the app is built or deployed
 
-   `tests/test_adr_coverage.py` fails if the database has a table, view or column that no ADR names, and the `Tests` workflow runs it on every PR. The PR template asks which of the cases above apply. `provider_metadata` shipped without an ADR in November 2026 (recorded afterwards in ADR-006); this rule exists so that does not happen again.
+   `tests/test_adr_coverage.py` fails if the database has a table, view or column that no ADR names, and the `Tests` workflow runs it on every PR. The PR template asks which of the cases above apply. `provider_metadata` shipped without an ADR in November 2026 (recorded afterwards in ADR-005); this rule exists so that does not happen again.
 
 ## Autonomous Session Protocol
 

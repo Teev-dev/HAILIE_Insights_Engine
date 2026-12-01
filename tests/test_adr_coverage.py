@@ -7,7 +7,7 @@ A change to the data model needs an Architecture Decision Record in the same
 pull request (see CLAUDE.md, "Development Workflow"). This test fails when the
 committed database contains a table, view or column that no file in ADRs/
 mentions, which is how the provider_metadata table arrived in November 2026
-(recorded afterwards in ADR-006).
+(recorded afterwards in ADR-005).
 
 If this test fails, do not add the name to the grandfathered lists below.
 Write or extend an ADR that describes the new table or column.
