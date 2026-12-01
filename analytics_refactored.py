@@ -9,7 +9,7 @@ Uses pre-calculated analytics from DuckDB instead of on-the-fly calculations
 import pandas as pd
 import numpy as np
 import streamlit as st
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from scipy.stats import percentileofscore
 
@@ -25,6 +25,41 @@ MIN_PEER_GROUP_SIZE = 10
 # "the current year" for the multi-provider comparison. Update with the other
 # year defaults at each annual refresh (see MAINTENANCE.md).
 LATEST_DATA_YEAR = 2026
+
+# Datasets whose providers are not ranked among themselves, and the datasets
+# they are given an indicative position against instead. COMBINED holds two
+# providers a year, below the minimum peer group, and how comparable a combined
+# return is with LCRA or LCHO has not been investigated. So a COMBINED provider
+# is shown where it would rank among LCRA and among LCHO providers, without
+# being added to either ranking: no LCRA or LCHO result changes. Percentiles,
+# peer averages, correlations and Priority use the first comparator (LCRA,
+# which reports the same 12 measures). Owner's decision, 1 December 2026.
+INDICATIVE_COMPARATORS: Dict[str, Tuple[str, ...]] = {'COMBINED': ('LCRA', 'LCHO')}
+
+
+def is_ranked_dataset(dataset_type: Optional[str]) -> bool:
+    """False for a dataset whose providers only get indicative positions."""
+    return dataset_type not in INDICATIVE_COMPARATORS
+
+
+def comparison_dataset(dataset_type: str) -> str:
+    """The dataset a provider's percentiles, peer averages and correlations
+    come from: its own, or the first indicative comparator."""
+    if is_ranked_dataset(dataset_type):
+        return dataset_type
+    return INDICATIVE_COMPARATORS[dataset_type][0]
+
+
+def quartile_for(percentile: float) -> Tuple[str, str]:
+    """Quartile name and colour for a rank percentile."""
+    if percentile >= 75:
+        return "Top", "#1F94A3"
+    if percentile >= 50:
+        return "High", "#84CC16"
+    if percentile >= 25:
+        return "Mid", "#D8A62A"
+    return "Low", "#C85C4A"
+
 
 # Multi-provider (group) view limits.
 MIN_COMPARE_PROVIDERS = 2
@@ -98,7 +133,14 @@ class TSMAnalytics:
         a size-band / region filter it recalculates them over the filtered
         group using the same method as the ETL (scipy percentileofscore), so
         the two agree exactly when the filter is empty.
+
+        For a provider in an unranked dataset (COMBINED) the percentiles are
+        indicative: its score against the comparison dataset's scores with
+        its own added, ignoring any size / region filter.
         """
+        if not is_ranked_dataset(dataset_type):
+            return self._indicative_percentiles(provider_code, dataset_type)
+
         if not size_band and not region:
             percentiles_df = self.data_processor.get_provider_percentiles(
                 provider_code, dataset_type=dataset_type, **self._year_kwargs())
@@ -122,6 +164,75 @@ class TSMAnalytics:
                 continue
             percentiles[tp_measure] = float(percentileofscore(measure_scores['score'].values, own.iloc[0]))
         return percentiles
+
+    def _indicative_percentiles(self, provider_code: str, dataset_type: str) -> Dict[str, float]:
+        """Per-measure percentiles of an unranked provider against its comparison
+        dataset, with the provider's own score added to that group."""
+        own_df = self.data_processor.get_provider_scores(
+            provider_code, dataset_type=dataset_type, **self._year_kwargs())
+        if own_df is None or own_df.empty:
+            return {}
+        peer_scores = self.data_processor.get_peer_group_scores(
+            comparison_dataset(dataset_type), **self._year_kwargs())
+        if peer_scores is None or peer_scores.empty:
+            return {}
+
+        percentiles = {}
+        for tp_measure, own in zip(own_df['tp_measure'], own_df['score']):
+            if pd.isna(own):
+                continue
+            peers = peer_scores.loc[peer_scores['tp_measure'] == tp_measure, 'score'].dropna()
+            if peers.empty:
+                continue
+            percentiles[tp_measure] = float(percentileofscore(list(peers) + [own], own))
+        return percentiles
+
+    def indicative_rankings(self, provider_code: str, dataset_type: str) -> Dict[str, Dict]:
+        """
+        Where a provider in an unranked dataset (COMBINED) would rank in each
+        comparator dataset if it were counted, keyed by comparator.
+
+        Its average is taken over the comparator's ranking measures and placed
+        among that dataset's providers with the same tie rule as
+        calculate_rankings. The comparator's own rankings are not changed.
+        Empty for a ranked dataset.
+        """
+        if is_ranked_dataset(dataset_type):
+            return {}
+        own_df = self.data_processor.get_provider_scores(
+            provider_code, dataset_type=dataset_type, **self._year_kwargs())
+        if own_df is None or own_df.empty:
+            return {}
+        own = {tp: float(s) for tp, s in zip(own_df['tp_measure'], own_df['score']) if pd.notna(s)}
+
+        positions = {}
+        for comparator in INDICATIVE_COMPARATORS[dataset_type]:
+            rank_codes = ranking_measures(comparator)
+            values = [own[tp] for tp in rank_codes if tp in own]
+            if not values:
+                continue
+            score = float(np.mean(values))
+            others = self.calculate_rankings(None, dataset_type=comparator)
+            if not others or 'error' in others:
+                continue
+            key = round(score, 9)
+            rank = 1 + sum(1 for r in others.values() if round(float(r['score']), 9) > key)
+            total = len(others) + 1
+            percentile = (total - rank) / total * 100
+            quartile, quartile_color = quartile_for(percentile)
+            positions[comparator] = {
+                'rank': rank,
+                'score': score,
+                'percentile': percentile,
+                'quartile': quartile,
+                'quartile_color': quartile_color,
+                'total_providers': total,
+                'measures_count': len(values),
+                'measures_possible': len(rank_codes),
+                'indicative': True,
+                'comparator': comparator,
+            }
+        return positions
 
     def calculate_rankings(self, df: pd.DataFrame, peer_group_filter: str = "All Providers", dataset_type: Optional[str] = None,
                            size_band: Optional[str] = None, region: Optional[str] = None,
@@ -195,20 +306,7 @@ class TSMAnalytics:
                     rank = i + 1
                     previous_score = tie_key
                 percentile = (total_providers - rank) / total_providers * 100
-                
-                # Determine quartile
-                if percentile >= 75:
-                    quartile = "Top"
-                    quartile_color = "#1F94A3"
-                elif percentile >= 50:
-                    quartile = "High"
-                    quartile_color = "#84CC16"
-                elif percentile >= 25:
-                    quartile = "Mid"
-                    quartile_color = "#D8A62A"
-                else:
-                    quartile = "Low"
-                    quartile_color = "#C85C4A"
+                quartile, quartile_color = quartile_for(percentile)
                 
                 rankings[provider] = {
                     'rank': rank,
@@ -397,7 +495,8 @@ class TSMAnalytics:
                 provider_code, dataset_type, size_band, region, include_provider_codes)
             
             # Get pre-calculated correlations with TP01 for the specific dataset
-            correlations_df = self.data_processor.get_dataset_correlations(dataset_type, **self._year_kwargs())
+            correlations_df = self.data_processor.get_dataset_correlations(
+                comparison_dataset(dataset_type), **self._year_kwargs())
             correlation_dict = {}
             if not correlations_df.empty:
                 correlation_dict = dict(zip(correlations_df['tp_measure'], 
@@ -471,7 +570,10 @@ class TSMAnalytics:
                 'improvement_potential': highest_priority['improvement_potential'],
                 'correlation_with_tp01': highest_priority['correlation'],
                 'priority_score': highest_priority['priority_score'],
-                'all_priorities': priority_scores
+                'all_priorities': priority_scores,
+                # Set when the percentiles and correlations are indicative,
+                # from another dataset (see INDICATIVE_COMPARATORS).
+                'comparator': None if is_ranked_dataset(dataset_type) else comparison_dataset(dataset_type),
             }
             
         except Exception as e:
@@ -528,7 +630,7 @@ class TSMAnalytics:
                 
                 # Get measure statistics for the same dataset type
                 stats = self.data_processor.get_measure_statistics(
-                    tp_measure, dataset_type, size_band=size_band, region=region,
+                    tp_measure, comparison_dataset(dataset_type), size_band=size_band, region=region,
                     include_provider_codes=include, **self._year_kwargs())
                 
                 if stats is None:
@@ -581,6 +683,8 @@ class TSMAnalytics:
             if len(dataset_types) != 1 or None in dataset_types:
                 return {"error": "mixed_dataset_types"}
             dataset_type = dataset_types.pop()
+            if not is_ranked_dataset(dataset_type):
+                return {"error": "unranked_dataset"}
 
             selection_order = [sel['provider_code'] for sel in selections]
             if len(set(selection_order)) != len(selection_order):

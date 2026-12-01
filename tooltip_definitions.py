@@ -174,6 +174,32 @@ class TooltipDefinitions:
 For a fuller explanation, open the dropdown underneath each card.
 """
 
+    # Plain names for the datasets a COMBINED provider is placed against.
+    DATASET_PLAIN_NAMES = {
+        'LCRA': 'rented housing (LCRA)',
+        'LCHO': 'shared ownership (LCHO)',
+    }
+
+    COMBINED_NOTE_TITLE = "Why this provider is not ranked"
+
+    @staticmethod
+    def get_combined_note():
+        """Note shown on the page of a provider that sent one combined return."""
+        return """
+**This provider is not ranked.** It sent the Regulator one combined return covering both its rented homes and its shared ownership homes. Only two landlords report this way, which is too few to compare them with each other, and how comparable a combined return is with rented-only or shared-ownership-only results has not yet been investigated. Until it has, this provider's results are kept out of every ranking and do not change any other landlord's position.
+
+To give a sense of where it stands, the dashboard shows where it **would** rank if it were counted among rented housing (LCRA) providers and among shared ownership (LCHO) providers. Its percentiles, peer averages and Priority are worked out against rented housing (LCRA) providers in the same way. Treat all of these as indicative, not as a rank. Peer group filters are not available for this provider.
+"""
+
+    @staticmethod
+    def get_indicative_rank_help():
+        """Extra lines for "How Your Rank Works" when the position is indicative."""
+        return (
+            "This provider is not ranked. The position shown is where its average would "
+            "place it among the providers named on the card if it were counted. Those "
+            "providers' own ranks are not changed by it."
+        )
+
     @staticmethod
     def get_peer_group_intro():
         """Caption above the peer group size / region selectors."""

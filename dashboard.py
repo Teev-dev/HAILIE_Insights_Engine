@@ -252,9 +252,15 @@ class ExecutiveDashboard:
             labels[option] = label
         return labels
 
-    def render_executive_summary(self, provider_code: str, rankings: Dict, momentum: Dict, priority: Dict, include_confidence: bool = True, provider_name: str | None = None):
+    def render_executive_summary(self, provider_code: str, rankings: Dict, momentum: Dict, priority: Dict, include_confidence: bool = True, provider_name: str | None = None,
+                                 indicative: Dict | None = None):
         """
         Render the main executive summary with three key metrics
+
+        indicative: for a provider that is not ranked (COMBINED), its
+        indicative positions keyed by comparator dataset, from
+        TSMAnalytics.indicative_rankings. The rank card then shows where it
+        would rank instead of a rank, and rankings is not used.
         """
         # Get tooltip definitions
         tooltips = TooltipDefinitions()
@@ -281,7 +287,7 @@ class ExecutiveDashboard:
             st.markdown("---")
 
         # Check for errors
-        if "error" in rankings:
+        if not indicative and "error" in rankings:
             _report_internal_error("rankings error", rankings.get("error"))
             st.error("We couldn't calculate your rank right now. Try another provider or refresh.")
             return
@@ -297,11 +303,24 @@ class ExecutiveDashboard:
             return
 
         # Get provider data
-        if provider_code not in rankings:
-            st.error(f"No ranking data found for provider {provider_code}")
-            return
-
-        provider_ranking = rankings[provider_code]
+        if indicative:
+            provider_ranking = next(iter(indicative.values()))
+            plain_names = TooltipDefinitions.DATASET_PLAIN_NAMES
+            primary_name = plain_names.get(provider_ranking['comparator'], provider_ranking['comparator'])
+            rank_label = "INDICATIVE POSITION"
+            of_line = f"of {provider_ranking['total_providers']} {primary_name} providers, if counted"
+            other_lines = [
+                f"Among {plain_names.get(c, c)} providers: #{pos['rank']} of {pos['total_providers']}"
+                for c, pos in list(indicative.items())[1:]
+            ] + ["Not ranked. See the note above."]
+        else:
+            if provider_code not in rankings:
+                st.error(f"No ranking data found for provider {provider_code}")
+                return
+            provider_ranking = rankings[provider_code]
+            rank_label = "YOUR RANK"
+            of_line = f"of {provider_ranking['total_providers']} providers"
+            other_lines = []
 
         # Lay the key metrics out on a three-column grid: one row of cards,
         # then one row of "how it works" expanders, so the expanders line up
@@ -318,26 +337,32 @@ class ExecutiveDashboard:
         with cols[0]:
             if is_mobile:
                 # Mobile: Use native Streamlit components
-                st.markdown("### YOUR RANK")
+                st.markdown(f"### {rank_label}")
                 st.metric(
                     label="Position",
                     value=f"#{provider_ranking['rank']}",
-                    delta=f"of {provider_ranking['total_providers']} providers"
+                    delta=of_line,
+                    delta_color="off" if indicative else "normal",
                 )
                 st.markdown(f"**{provider_ranking['quartile']} Quartile**")
                 st.markdown(f"{provider_ranking['percentile']:.1f}th percentile")
                 st.caption(f"Average of {provider_ranking['measures_count']} measures, not counting overall satisfaction")
+                for line in other_lines:
+                    st.caption(line)
             else:
                 # Desktop: Use custom HTML
                 quartile_class = f"quartile-{html.escape(provider_ranking['quartile'].lower())}"
                 quartile_color = html.escape(str(provider_ranking['quartile_color']))
                 quartile_name = html.escape(provider_ranking['quartile'])
+                extra_html = "".join(
+                    f'<p style="font-size: 0.9rem; color: #6C7A89; margin-top: 0.25rem;">{html.escape(line)}</p>'
+                    for line in other_lines)
                 st.markdown(f"""
                 <div class="metric-card {quartile_class}">
-                    <p class="metric-label">YOUR RANK</p>
+                    <p class="metric-label">{html.escape(rank_label)}</p>
                     <p class="metric-value">#{provider_ranking['rank']}</p>
                     <p style="font-size: 1.1rem; margin: 0.5rem 0; color: #6C7A89;">
-                        of {provider_ranking['total_providers']} providers
+                        {html.escape(of_line)}
                     </p>
                     <p style="font-size: 1rem; font-weight: 600; color: {quartile_color};">
                         {quartile_name} Quartile ({provider_ranking['percentile']:.1f}th percentile)
@@ -345,11 +370,14 @@ class ExecutiveDashboard:
                     <p style="font-size: 0.9rem; color: #6C7A89; margin-top: 0.5rem;">
                         Average of {provider_ranking['measures_count']} measures, not counting overall satisfaction
                     </p>
+                    {extra_html}
                 </div>
                 """, unsafe_allow_html=True)
 
             # Expandable help, in the grid row beneath the cards
             with help_cols[0].expander("How Your Rank Works", expanded=False):
+                if indicative:
+                    st.markdown(tooltips.get_indicative_rank_help())
                 st.markdown(metric_tooltips['ranking']['content'])
                 st.markdown(f"""
                 **Your specific ranking details:**
@@ -1088,6 +1116,11 @@ class ExecutiveDashboard:
         'too_few_providers': "Select at least two providers to compare.",
         'too_many_providers': "You can compare up to three providers at a time.",
         'duplicate_providers': "The same provider has been selected more than once.",
+        'unranked_dataset': (
+            "These providers sent the Regulator one combined return covering both rented and shared "
+            "ownership homes. They are not ranked, so they cannot be placed side by side here. Open "
+            "each provider on its own to see where it would rank among other landlords."
+        ),
         'mixed_dataset_types': (
             "These providers cannot be placed side by side: some of the results you selected are for "
             "rented housing (LCRA) and some for shared ownership (LCHO). The two are measured on "
