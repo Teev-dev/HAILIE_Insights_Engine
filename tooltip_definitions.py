@@ -10,7 +10,7 @@ WHATS_NEW_MESSAGE = """\
 **What's new**: the 2026 results are here.
 - Your dashboard now uses the 2026 tenant satisfaction results, so your ranking, scores and top priority all reflect the latest data.
 - Your Rank is now the average of the individual satisfaction measures and no longer counts overall satisfaction, so your position may have moved by a few places. Your Momentum now leads with the change in overall satisfaction.
-- We have added notes on reading results fairly, including survey method, landlord context and margin of error.
+- We have added notes on reading results fairly, including survey method, landlord context and margin of error. Each landlord now shows how it mainly surveyed its tenants.
 - You can now narrow your peer group to landlords of a similar size or region, and compare up to three providers side by side.
 """
 
@@ -179,6 +179,37 @@ For a fuller explanation, open the dropdown underneath each card.
         'LCRA': 'rented housing (LCRA)',
         'LCHO': 'shared ownership (LCHO)',
     }
+
+    # Badge text for each predominant collection method (tsm_measures.COLLECTION_METHODS).
+    # The Regulator's own terms, unchanged: do not reword them.
+    COLLECTION_METHOD_LABELS = {
+        'Telephone': 'Telephone',
+        'Internet': 'Internet',
+        'Postal': 'Postal',
+        'Face to face': 'Face to face',
+        'SMS': 'SMS',
+        'Other': 'Other',
+        'No predominant method': 'No predominant method',
+    }
+
+    @staticmethod
+    def collection_method_title(method: str) -> str:
+        """Hover text for a collection method badge."""
+        if method == 'No predominant method':
+            return "No single survey method gave more than half of this landlord's responses."
+        return ("More than half of this landlord's survey responses were collected this way, "
+                "as published by the Regulator of Social Housing.")
+
+    @staticmethod
+    def get_collection_method_help():
+        """Text for the "About the survey method" expander."""
+        return """
+The label beside a landlord's name shows how it mainly collected its tenant survey responses, as published by the Regulator of Social Housing. A method is shown when it gave more than half of the responses. Otherwise the label reads **No predominant method**. The labels are the Regulator's own terms.
+
+**Survey method affects scores.** In the Regulator's 2025/26 results, average overall satisfaction was 84.5% for postal surveys, 79.8% face to face, 71.2% by telephone and 62.5% by internet. Landlords that used the same method are easier to compare fairly.
+
+The scores, ranks and priorities on this dashboard are not adjusted for survey method.
+"""
 
     COMBINED_NOTE_TITLE = "Why this provider is not ranked"
 

@@ -35,6 +35,20 @@ TP_DESCRIPTIONS: Dict[str, str] = {
 
 LCHO_EXCLUDED: Set[str] = {"TP02", "TP03", "TP04"}
 
+# The Regulator's "Predominant collection method" for each landlord, as stored
+# in provider_metadata.collection_method (ADR-005, Part B). A method is
+# predominant when it gave more than half of a landlord's survey responses.
+# Ordered for display. "Other" appears in the 2024 data only.
+COLLECTION_METHODS = (
+    "Telephone",
+    "Internet",
+    "Postal",
+    "Face to face",
+    "SMS",
+    "Other",
+    "No predominant method",
+)
+
 # Overall satisfaction is the outcome the other measures are read against. It
 # is left out of the average behind Your Rank and the average change behind
 # Your Momentum, and is reported on its own instead.

@@ -912,6 +912,31 @@ def get_main_css():
         margin: 0 0 0.75rem 0;
     }
 
+    /* Survey collection method badge (ADR-005, Part B). One tint per method;
+       the text carries the meaning, so colour is never the only cue. */
+    .method-badge {
+        display: inline-block;
+        padding: 0.1rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.5;
+        white-space: nowrap;
+        vertical-align: middle;
+        margin-left: 0.4rem;
+        background: #F1F5F9;
+        color: #334155;
+    }
+    .compare-card .method-badge { margin: 0 0 0.75rem 0; }
+    .method-badge--telephone { background: #E0F2F5; color: #0B5C70; }
+    .method-badge--internet { background: #EDE9FE; color: #5B21B6; }
+    .method-badge--postal { background: #FEF3C7; color: #92400E; }
+    .method-badge--face-to-face { background: #DCFCE7; color: #166534; }
+    .method-badge--sms { background: #FCE7F3; color: #9D174D; }
+    .method-badge--other { background: #F1F5F9; color: #334155; }
+    .method-badge--no-predominant-method { background: #F8FAFC; color: #475569; border-style: dashed; }
+
     .compare-card .compare-section {
         border-top: 1px solid #E5E7EB;
         padding-top: 0.6rem;

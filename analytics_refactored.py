@@ -751,9 +751,12 @@ class TSMAnalytics:
                 percentiles_by_provider[code] = self._peer_percentiles(
                     code, dataset_type, band, reg, codes)
 
+                metadata = self.data_processor.get_provider_metadata(
+                    code, dataset_type, year=comparison_year)
                 providers.append({
                     'provider_code': code,
                     'provider_name': sel.get('provider_name') or code,
+                    'collection_method': metadata.get('collection_method'),
                     'ranking': rankings[code],
                     'momentum': self.calculate_momentum(
                         pd.DataFrame(), code, sel.get('provider_name'), dataset_type=dataset_type),

@@ -22,7 +22,9 @@ The UK Government publishes new TSM data annually, typically around November. Mo
    ```bash
    python diagnose_duplicates.py
    ```
-   The ETL also loads `provider_metadata` (landlord type, size band, predominant region) from the same workbook; peer-group filtering reads it. To reload only that table for a year, without recalculating scores or percentiles, add `--metadata-only`.
+   The ETL also loads `provider_metadata` (landlord type, size band, predominant region, predominant collection method and achieved margin of error) from the same workbook; peer-group filtering and the survey method badge read it. To reload only that table for a year, without recalculating scores or percentiles, add `--metadata-only`. Always give `--excel-path` and `--year` together; the ETL refuses one without the other.
+
+   The collection method is mapped to a fixed set of values (`COLLECTION_METHOD_SPELLINGS` in `build_analytics_db_v2.py`). If a new release spells a method differently or adds one, the ETL stops with "Unknown predominant collection method". Add the spelling to the map; for a genuinely new method also add it to `COLLECTION_METHODS` in `tsm_measures.py`, give it a label in `TooltipDefinitions.COLLECTION_METHOD_LABELS` and a colour in `styles.py`.
 6. **Update year defaults** (see checklist below)
 7. **Test locally:**
    ```bash

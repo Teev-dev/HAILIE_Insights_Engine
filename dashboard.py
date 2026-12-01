@@ -252,8 +252,24 @@ class ExecutiveDashboard:
             labels[option] = label
         return labels
 
+    @staticmethod
+    def collection_method_badge(method: str | None) -> str:
+        """HTML pill for a landlord's predominant collection method, or '' if none.
+
+        The label comes from TooltipDefinitions.COLLECTION_METHOD_LABELS; an
+        unexpected value is shown as published, escaped, with neutral styling.
+        """
+        if not method:
+            return ""
+        label = TooltipDefinitions.COLLECTION_METHOD_LABELS.get(method, method)
+        known = method in TooltipDefinitions.COLLECTION_METHOD_LABELS
+        modifier = method.lower().replace(' ', '-') if known else 'other'
+        title = TooltipDefinitions.collection_method_title(method)
+        return (f'<span class="method-badge method-badge--{html.escape(modifier)}" '
+                f'title="{html.escape(title)}">{html.escape(label)}</span>')
+
     def render_executive_summary(self, provider_code: str, rankings: Dict, momentum: Dict, priority: Dict, include_confidence: bool = True, provider_name: str | None = None,
-                                 indicative: Dict | None = None):
+                                 indicative: Dict | None = None, collection_method: str | None = None):
         """
         Render the main executive summary with three key metrics
 
@@ -276,7 +292,14 @@ class ExecutiveDashboard:
         provider_display = f"{provider_name} ({provider_code})" if provider_name else provider_code
 
         st.markdown("## Executive Summary")
-        st.markdown(f"**Provider:** {provider_display}")
+        st.markdown(
+            f'<p><strong>Provider:</strong> {html.escape(provider_display)}'
+            f'{self.collection_method_badge(collection_method)}</p>',
+            unsafe_allow_html=True,
+        )
+        if collection_method:
+            with st.expander("About the survey method", expanded=False):
+                st.markdown(tooltips.get_collection_method_help())
 
         if not is_mobile:
             # Overall help for the executive summary. Full width so it lines
@@ -1258,6 +1281,7 @@ class ExecutiveDashboard:
                 <div class="metric-card compare-card" style="--compare-accent: {accent};">
                     <p class="compare-name">{safe_name}</p>
                     <p class="compare-code">{safe_code}</p>
+                    {self.collection_method_badge(provider.get('collection_method'))}
                     <div class="compare-section">
                         <p class="compare-section-label">Rank</p>
                         <p class="compare-headline">#{ranking['rank']} <span style="font-size: 0.95rem; font-weight: 500; color: #6C7A89;">of {ranking['total_providers']}</span></p>
