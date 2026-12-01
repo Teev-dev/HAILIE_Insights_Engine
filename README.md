@@ -61,6 +61,23 @@ docker run -p 8501:8501 -e PORT=8501 hailie-insights
 
 Open http://localhost:8501, select your provider code, and view your dashboard.
 
+### Dependency versions
+
+The Docker image installs the exact versions recorded in `uv.lock`, with hashes checked, so every build gets the same packages until the lock file changes. `pyproject.toml` lists the direct dependencies and their minimum versions.
+
+To update dependencies ([uv](https://docs.astral.sh/uv/) required, e.g. `pip install uv`):
+
+```bash
+uv lock --upgrade                                   # move every package to its newest allowed version
+uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/requirements.txt
+pip install -r /tmp/requirements.txt                # bring your local environment in line with the lock
+python -m unittest discover tests                   # then run the app and check the pages
+```
+
+After adding or changing a dependency in `pyproject.toml`, run `uv lock` and commit `uv.lock` with it. The Docker build fails if the two are out of step.
+
+`pip install .` for local development installs the newest versions allowed by `pyproject.toml`, which can be ahead of the lock. Use the commands above to match production exactly.
+
 ## Deployment on Railway
 
 1. Connect your GitHub repo to [Railway](https://railway.app)
