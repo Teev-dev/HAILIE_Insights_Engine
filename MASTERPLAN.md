@@ -34,12 +34,12 @@ HAILIE Insights Engine does this by transforming published government TSM data i
 |---------|----------------|-----|
 | **Your Rank** | "Where do I stand?" | Quartile position across all 12 TSM measures vs peer providers |
 | **Your Momentum** | "Which direction am I heading?" | Year-on-year trajectory (available when multi-year data exists) |
-| **Your Priority** | "What should I focus on?" | Correlation analysis identifies the single measure most likely to improve overall satisfaction |
+| **Your Priority** | "What should I focus on?" | The measure to look at first: where the provider has most room to improve among peers (60%) and how closely the measure moves with overall satisfaction across providers (40%). A link, not a cause |
 
 ### Data Coverage
 
-- **LCRA**: 355 providers, 12 measures (TP01–TP12) — full satisfaction and repairs
-- **LCHO**: 56 providers, 9 measures (TP01, TP05–TP12) — repairs not applicable
+- **LCRA**: 349 providers in the 2026 data, 12 measures (TP01–TP12) — full satisfaction and repairs
+- **LCHO**: 60 providers in the 2026 data, 9 measures (TP01, TP05–TP12) — repairs not applicable
 - **Automatic detection**: System identifies provider type and isolates peer comparisons
 
 ### Technical Foundation

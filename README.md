@@ -110,18 +110,18 @@ python build_analytics_db_v2.py
 
 | Code | Description |
 |------|-------------|
-| TP01 | Overall satisfaction |
-| TP02 | Satisfaction with repairs (LCRA only) |
-| TP03 | Time taken to complete most recent repair (LCRA only) |
-| TP04 | Satisfaction with time taken for repair (LCRA only) |
-| TP05 | Satisfaction that home is well-maintained |
-| TP06 | Satisfaction that home is safe |
-| TP07 | Landlord listens to residents' views |
-| TP08 | Landlord keeps residents informed |
-| TP09 | Landlord treats residents fairly |
-| TP10 | Approach to handling complaints |
-| TP11 | Communal areas clean and well-maintained |
-| TP12 | Approach to handling anti-social behaviour |
+| TP01 | Overall satisfaction with the service |
+| TP02 | Satisfaction with the overall repairs service (LCRA only) |
+| TP03 | Satisfaction with the time taken to complete most recent repair (LCRA only) |
+| TP04 | Satisfaction that the home is well maintained (LCRA only) |
+| TP05 | Satisfaction that the home is safe |
+| TP06 | Satisfaction that the landlord listens to tenant views and acts upon them |
+| TP07 | Satisfaction that the landlord keeps tenants informed |
+| TP08 | Agreement that the landlord treats tenants fairly and with respect |
+| TP09 | Satisfaction with the landlord's approach to complaints handling |
+| TP10 | Satisfaction that communal areas are kept clean and well maintained |
+| TP11 | Satisfaction that the landlord makes a positive contribution to the neighbourhood |
+| TP12 | Satisfaction with the landlord's approach to handling anti-social behaviour |
 
 ## Color Scheme
 
