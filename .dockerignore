@@ -17,8 +17,9 @@
 !tsm_measures.py
 !feedback_service.py
 
-# --- Package metadata (required by `pip install .`) ---
+# --- Package metadata and locked dependency versions (read by the Dockerfile) ---
 !pyproject.toml
+!uv.lock
 !README.md
 
 # --- Streamlit assets ---
