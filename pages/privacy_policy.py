@@ -109,6 +109,7 @@ TSM Insights is a free tool built by volunteers. It presents the Tenant Satisfac
 - **Collection method.** Landlords choose how to survey their tenants, and average scores differ between methods. The Regulator describes the method used as fundamental context for assessing a landlord's scores ([2025/26 headline report](https://www.gov.uk/government/statistics/tenant-satisfaction-measures-202526/tenant-satisfaction-measures-202526-headline-report)). The tool does not adjust for it.
 - **Context.** The tool does not adjust for the type or age of homes, local deprivation, tenant demographics or how difficult a service is to deliver.
 - **Margin of error.** Every score is a survey estimate. Small differences may not be real.
+- **Small peer groups.** You can narrow the peer group down to as few as 5 landlords. In a group that small, one landlord's result moves every position noticeably. This is an expected limitation of the analysis, not an error. Read ranks and percentiles in a small group as a rough guide, and compare them with the full peer group.
 - **Correlation.** Links between measures show which ones move together across landlords. They do not show cause.
 - **Coverage.** The tool covers the 12 tenant perception measures for landlords in the Regulator's published data. It does not cover the management measures.
 

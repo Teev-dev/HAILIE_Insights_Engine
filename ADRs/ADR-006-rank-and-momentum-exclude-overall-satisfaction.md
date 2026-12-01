@@ -52,7 +52,7 @@ For Momentum, the headline direction now follows overall satisfaction. For 89 of
 
 **Unaffected**
 
-- Percentile, quartile, ties, peer group filters and the 10-landlord fall-back all derive from the same average in `calculate_rankings()` and follow it.
+- Percentile, quartile, ties, peer group filters and the small-group fall-back all derive from the same average in `calculate_rankings()` and follow it.
 - Priority and correlations, per-measure percentiles and score tables.
 - The database: nothing stored depends on the average, so no ETL rebuild was needed.
 

@@ -16,10 +16,12 @@ from scipy.stats import percentileofscore
 from tsm_measures import OVERALL_SATISFACTION, TP_CODES, TP_DESCRIPTIONS, ranking_measures
 
 # Smallest peer group (including the provider itself) a size/region filter may
-# produce. Below this, percentiles and quartiles move too far on a single
-# provider's result to support board reporting, so the filter is not applied
-# and the full dataset peer group is used instead.
-MIN_PEER_GROUP_SIZE = 10
+# produce. Below this the filter is not applied and the full dataset peer group
+# is used instead. Set to 5 by the owner on 1 December 2026 (ADR-005, decision
+# 6). In groups near this size one provider's result moves every position
+# noticeably; that is an expected limitation, stated on the dashboard and in
+# the use policy, not a reason to hide the group.
+MIN_PEER_GROUP_SIZE = 5
 
 # Latest year of TSM data. Used when no year is bound to TSMAnalytics, and as
 # "the current year" for the multi-provider comparison. Update with the other

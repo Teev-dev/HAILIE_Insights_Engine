@@ -1074,7 +1074,10 @@ class ExecutiveDashboard:
             st.markdown(
                 f'<div class="peer-group-banner"><strong>Peer group:</strong> {description} '
                 f'&mdash; {size} providers including {html.escape(subject)}. '
-                f'Rank, percentiles and peer averages below use this group only.</div>',
+                f'Rank, percentiles and peer averages below use this group only. '
+                f'The smaller the group, the more one landlord\'s result moves every position, '
+                f'so treat positions in a small group as a rough guide. This is an expected '
+                f'limitation of comparing within small groups.</div>',
                 unsafe_allow_html=True,
             )
 

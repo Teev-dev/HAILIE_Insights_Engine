@@ -2,7 +2,7 @@
 
 **ADR Number:** 005
 **Date:** December 2026 (Part A is retrospective; that change was merged on 25 November 2026)
-**Status:** Part A implemented (25 November 2026, recorded retrospectively). Part B accepted (1 December 2026), not yet implemented.
+**Status:** Part A implemented (25 November 2026, recorded retrospectively; minimum group size changed from 10 to 5 on 1 December 2026). Part B accepted (1 December 2026), not yet implemented.
 **Authors:** TS
 
 ## Title
@@ -36,7 +36,7 @@ What the published data holds (checked against the 2024, 2025 and 2026 workbooks
 - "Estimated margin of error achieved %" is published alongside it (2026 LCRA median 2.95, range 0.36 to 6.82).
 - Of the 55 landlords in both datasets in 2026, 9 have a different predominant method in each.
 
-2026 group sizes against the 10-landlord minimum (Part A, decision 6):
+2026 group sizes against the 5-landlord minimum (Part A, decision 6):
 
 | Method | LCRA (349) | LCHO (60) |
 |---|---|---|
@@ -47,7 +47,7 @@ What the published data holds (checked against the 2024, 2025 and 2026 workbooks
 | Face to face | 14 | 2 |
 | SMS | 2 | 0 |
 
-Combined with size or region, almost only telephone groups reach 10: 8 of 18 method-by-size cells and 11 of 60 method-by-region cells for LCRA; 2 and 1 for LCHO.
+At the minimum of 5, every method group is usable except LCRA SMS (2) and LCHO face to face (2) and postal (1). LCHO internet (9) is usable at 5 and was not at the previous minimum of 10. Combined with size or region, most cells outside telephone remain small. At the previous minimum of 10, 8 of 18 method-by-size cells and 11 of 60 method-by-region cells reached 10 for LCRA, and 2 and 1 for LCHO; these have not been recounted at 5.
 
 ## Decision(s)
 
@@ -74,7 +74,13 @@ Combined with size or region, almost only telephone groups reach 10: 8 of 18 met
 
 5. **Rank, percentiles and Priority are recalculated within the chosen group.** Per-measure percentiles for a filtered group are computed at query time (`_peer_percentiles()`); the pre-calculated `calculated_percentiles` table is still used when no filter is applied.
 
-6. **Minimum group of 10 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord. A smaller group falls back to the whole dataset and the dashboard says so. The code comment gives the reason for having a minimum: below it, percentiles and quartiles move too far on a single landlord's result to support board reporting. **The value 10 itself has no recorded source.** It first appears in commit `213bb47`, written in an AI-assisted session, and no document, ADR, test rationale or Regulator publication in this repository gives a basis for 10 over any other number. Treat it as a judgement made during implementation until it is confirmed or replaced.
+6. **Minimum group of 5 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord. A smaller group falls back to the whole dataset and the dashboard says so.
+
+   *History.* The minimum shipped as 10 in commit `213bb47` (25 November 2026), written in an AI-assisted session. No document, ADR, test rationale or Regulator publication gave a basis for 10. On 1 December 2026 the owner set it to 5, so that more narrowed groups can be used, particularly for LCHO, where 10 ruled out almost every filter.
+
+   *Expected limitation.* In a group of 5 to 9 landlords, one landlord's result moves every position noticeably: in a group of 5 each place is worth 20 percentile points. This is accepted as an expected limitation of comparing within small groups, not treated as an error. It is stated to users in three places: the banner shown whenever a narrowed peer group is in use, the "How peer groups work" help, and the "Limits you should know about" section of the use policy.
+
+   Effect in the 2026 data (groups usable at 10, then at 5): LCRA size 3 and 3, region 10 and 10, size by region 17 and 20 of 27; LCHO size 2 and 3, region 1 and 4 of 10, size by region 0 and 5 of 17.
 
 7. **Correlations stay dataset-wide.** The link between each measure and overall satisfaction is not recalculated for a filtered group, because a small group is not enough to measure it reliably. The dashboard says so.
 
@@ -87,7 +93,7 @@ Combined with size or region, almost only telephone groups reach 10: 8 of 18 met
 10. **Ingest the Regulator's published label** into `provider_metadata` as a new column, `collection_method`, in `extract_provider_metadata()`. Find the column by its header text, not its position. Normalise "FacetoFace" to "Face to face". Ingest the achieved margin of error in the same pass as a second new column, `margin_of_error`.
 11. **Show a collection method badge** for each landlord wherever its results are shown: beside the landlord name in the single-provider view and on each card in the comparison view. Small colour-coded text label, one tint per method, with the text carrying the meaning. Display only.
 12. **Add collection method as a third peer group filter**, alongside size and region, through the existing `_peer_group_clause()` and `resolve_peer_group()` path (decisions 4 and 5). Rank, percentiles and Priority are then worked out within the chosen group, exactly as they are for size and region.
-13. **Keep the existing small-group rule** (decision 6). A group under 10 falls back to all landlords in the dataset, with the existing notice.
+13. **Keep the existing small-group rule** (decision 6). A group under 5 falls back to all landlords in the dataset, with the existing notice.
 14. **Do not adjust scores.** The filter changes who a landlord is compared with. Published scores are shown as they are.
 
 Part B is delivered as two PRs: the badge first, the filter second.
@@ -103,8 +109,8 @@ Part B is delivered as two PRs: the badge first, the filter second.
 
 **Negative and limits**
 
-- **Small groups.** In the 2026 LCRA data the size bands hold 208, 121 and 19 landlords and the regions between 16 and 50. Combining size and region often falls below 10 and falls back. LCHO has 60 landlords in total, so most LCHO filters fall back.
-- **Collection method groups for LCHO**: only telephone reaches 10 landlords. Every other LCHO selection falls back to all landlords. Internet has 9. SMS (LCRA) always falls back, and stacked filters mostly fall back unless the method is telephone.
+- **Small groups.** In the 2026 LCRA data the size bands hold 208, 121 and 19 landlords and the regions between 16 and 50. Seven of 27 LCRA size-by-region groups are still under 5 and fall back. LCHO has 60 landlords in total: 6 of 10 LCHO regions are under 5. Groups of 5 to 9 are used, with the limitation in decision 6.
+- **Collection method groups for LCHO**: only telephone (48) and internet (9) reach 5 landlords. Face to face and postal fall back. SMS (LCRA) always falls back, and stacked filters often fall back unless the method is telephone.
 - **Missing categories.** A few landlords have no size band or region in the published data (2026: 1 LCRA landlord without a size band, 2 without a region; 1 and 2 for LCHO). They cannot be selected by that filter but stay in the unfiltered group.
 - **"Predominant" hides mixed-mode surveying.** 229 of 349 LCRA landlords used more than one method, and 106 have no method at 75% or more of responses.
 - **Method is tied up with other differences.** Internet and postal landlords mostly ran a census (31 of 39 and 21 of 26) while telephone landlords mostly sampled (234 of 252). Postal is mostly local authorities (19 of 26). A method group is not a like-for-like group.
@@ -122,13 +128,13 @@ Part A alternatives were not recorded at the time. Reconstructed from the code:
 
 Part B:
 
-- **Derive our own grouping from response counts** (for example 75% or more by one method). Fewer mixed landlords in each group, but groups shrink below 10 for everything except telephone, and the label would no longer be the Regulator's.
+- **Derive our own grouping from response counts** (for example 75% or more by one method). Fewer mixed landlords in each group, but groups shrink below the minimum size for most methods, and the label would no longer be the Regulator's.
 - **Badge only, no filter.** Lowest risk. Kept as step one.
 - **Adjust scores for method.** Not proposed. It needs a model the Regulator has not published and would be contestable.
 
 ## Open questions
 
-- **The minimum group size.** Whether 10 is the right number, on what basis, and whether it should be the same for LCHO, where it rules out most filters.
+- **The minimum group size.** Set to 5 on 1 December 2026 (decision 6). Whether LCHO should have its own minimum is not decided.
 - Whether `landlord_type` should become a filter. The December 2026 review raised landlord type and supported housing as partial answers to "degree of difficulty".
 - That the Part A reasoning quoted from code comments reflects the decision made at the time.
 - Should the UI state that LCHO has only one usable collection method group, or hide that filter for LCHO?
