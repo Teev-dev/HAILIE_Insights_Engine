@@ -32,8 +32,8 @@ HAILIE Insights Engine does this by transforming published government TSM data i
 
 | Insight | What It Answers | How |
 |---------|----------------|-----|
-| **Your Rank** | "Where do I stand?" | Quartile position across all 12 TSM measures vs peer providers |
-| **Your Momentum** | "Which direction am I heading?" | Year-on-year trajectory (available when multi-year data exists) |
+| **Your Rank** | "Where do I stand?" | Quartile position vs peer providers, from the average of the individual satisfaction measures. Overall satisfaction is not part of the average |
+| **Your Momentum** | "Which direction am I heading?" | Year-on-year change in overall satisfaction, with the average change across the other measures beneath it (needs results for both years) |
 | **Your Priority** | "What should I focus on?" | The measure to look at first: where the provider has most room to improve among peers (60%) and how closely the measure moves with overall satisfaction across providers (40%). A link, not a cause |
 
 ### Data Coverage
