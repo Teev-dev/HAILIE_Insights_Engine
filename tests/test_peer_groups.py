@@ -17,6 +17,8 @@ LCRA_CODE = "L4229"   # Acis Group: LCRA only, 5,000-40,000, East Midlands
 LCRA_BAND = "5,000-40,000"
 LCRA_REGION = "East Midlands"
 DUAL_CODE = "L4240"   # A2Dominion: reports in both LCRA and LCHO
+LCHO_SMALL_GROUP_CODE = "00MG"          # an LCHO provider in South East
+LCHO_SMALL_GROUP_REGION = "South East"  # 7 LCHO providers in 2026
 
 
 class PeerGroupDataTests(unittest.TestCase):
@@ -140,6 +142,21 @@ class PeerGroupAnalyticsTests(unittest.TestCase):
         self.assertFalse(group["fallback"])
         self.assertEqual(group["region"], LCRA_REGION)
         self.assertGreaterEqual(group["peer_group_size"], MIN_PEER_GROUP_SIZE)
+
+    def test_minimum_peer_group_size_is_five(self):
+        # Owner's decision, 1 December 2026 (ADR-005, decision 6). 5 is a floor:
+        # do not lower it, for statistical reliability.
+        self.assertEqual(MIN_PEER_GROUP_SIZE, 5)
+
+    def test_resolve_peer_group_applies_a_group_of_five_to_nine(self):
+        # LCHO South East has 7 providers in 2026: used at a minimum of 5,
+        # where a minimum of 10 fell back to the whole dataset.
+        group = self.analytics.resolve_peer_group([LCHO_SMALL_GROUP_CODE], "LCHO",
+                                                  region=LCHO_SMALL_GROUP_REGION)
+        self.assertTrue(group["is_filtered"])
+        self.assertFalse(group["fallback"])
+        self.assertGreaterEqual(group["peer_group_size"], 5)
+        self.assertLess(group["peer_group_size"], 10)
 
     def test_resolve_peer_group_falls_back_when_too_small(self):
         # LCHO has only a handful of providers per region.

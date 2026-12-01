@@ -1062,7 +1062,8 @@ class ExecutiveDashboard:
             st.warning(
                 f"Only {matched} {noun} in the group \"{requested}\" (including {subject}). "
                 f"Groups smaller than {peer_group.get('min_peer_group_size')} "
-                f"are not used, because one landlord's result would move every position sharply. "
+                f"are never used, because a comparison with so few landlords is not "
+                f"reliable enough to act on. "
                 f"Showing all {peer_group.get('peer_group_size', 0)} {dataset_type} providers instead."
             )
             return
@@ -1074,7 +1075,10 @@ class ExecutiveDashboard:
             st.markdown(
                 f'<div class="peer-group-banner"><strong>Peer group:</strong> {description} '
                 f'&mdash; {size} providers including {html.escape(subject)}. '
-                f'Rank, percentiles and peer averages below use this group only.</div>',
+                f'Rank, percentiles and peer averages below use this group only. '
+                f'The smaller the group, the more one landlord\'s result moves every position, '
+                f'so treat positions in a small group as a rough guide. This is an expected '
+                f'limitation of comparing within small groups.</div>',
                 unsafe_allow_html=True,
             )
 
