@@ -2,7 +2,7 @@
 
 **ADR Number:** 008
 **Date:** December 2026
-**Status:** Proposed (decision made by the owner on 1 December 2026; awaiting acceptance of this record)
+**Status:** Accepted (1 December 2026)
 **Authors:** TS
 
 ## Title
