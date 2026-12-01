@@ -16,6 +16,33 @@ from datetime import datetime
 from config import DATA_DIR, DB_PATH, SOURCE_DIR
 
 
+# Every spelling of "Predominant collection method" found in the published
+# workbooks, mapped to the value stored in provider_metadata.
+COLLECTION_METHOD_SPELLINGS = {
+    "Telephone": "Telephone",
+    "Internet": "Internet",
+    "Postal": "Postal",
+    "FacetoFace": "Face to face",    # 2024
+    "Face to Face": "Face to face",  # 2025 onwards
+    "Face to face": "Face to face",
+    "SMS": "SMS",
+    "Other": "Other",                # 2024
+    "No predominant method": "No predominant method",
+}
+
+
+def normalise_collection_method(value):
+    """Map a published collection method to its stored value.
+
+    An unknown value raises, so a new or respelled category in a future
+    release fails the ETL instead of loading a value the app cannot label.
+    """
+    key = str(value).strip()
+    if key not in COLLECTION_METHOD_SPELLINGS:
+        raise ValueError(f"Unknown predominant collection method: {key!r}")
+    return COLLECTION_METHOD_SPELLINGS[key]
+
+
 class EnhancedAnalyticsETL:
     """ETL pipeline for processing both LCRA and LCHO TSM data"""
     
@@ -471,9 +498,15 @@ class EnhancedAnalyticsETL:
     # Regulator placeholders that mean "no size band / region recorded".
     METADATA_MISSING_VALUES = {'', 'nan', 'Not applicable', '[X]', 'Merged during year'}
     METADATA_SHEETS = {'LCRA': 'LCRA', 'LCHO': 'LCHO', 'COMBINED': 'Combined'}
+    METADATA_COLUMNS = ('provider_code', 'dataset_type', 'year', 'landlord_type',
+                        'size_band', 'region', 'collection_method', 'margin_of_error')
 
     def extract_provider_metadata(self):
-        """Extract landlord type, size band and predominant region per provider.
+        """Extract landlord type, size band, predominant region, predominant
+        collection method and achieved margin of error per provider.
+
+        The collection method and margin of error move between releases, so
+        they are found by header text; each must match exactly one column.
 
         These are the regulator's own categories, read from the leading columns
         of each Perception sheet. They drive peer-group filtering and are never
@@ -482,7 +515,7 @@ class EnhancedAnalyticsETL:
         column shift in a future release fails loudly instead of silently
         loading the wrong column.
         """
-        self.log("🏷️ Extracting provider metadata (size band, region)...")
+        self.log("🏷️ Extracting provider metadata (size band, region, collection method)...")
         frames = []
 
         for dataset_type, sheet_part in self.METADATA_SHEETS.items():
@@ -503,8 +536,19 @@ class EnhancedAnalyticsETL:
                     or 'region' not in headers[5]):
                 raise ValueError(f"Unexpected metadata columns in {sheet_name}: {headers}")
 
-            meta = df.iloc[header_row + 1:, [1, 2, 4, 5]].copy()
-            meta.columns = ['provider_code', 'landlord_type', 'size_band', 'region']
+            all_headers = [str(h).strip().lower() for h in df.iloc[header_row]]
+            method_cols = [i for i, h in enumerate(all_headers)
+                           if h == 'predominant collection method']
+            moe_cols = [i for i, h in enumerate(all_headers)
+                        if h.startswith('estimated margin of error achieved')]
+            if len(method_cols) != 1 or len(moe_cols) != 1:
+                raise ValueError(
+                    f"Expected one collection method and one margin of error column in "
+                    f"{sheet_name}, found {len(method_cols)} and {len(moe_cols)}")
+
+            meta = df.iloc[header_row + 1:, [1, 2, 4, 5, method_cols[0], moe_cols[0]]].copy()
+            meta.columns = ['provider_code', 'landlord_type', 'size_band', 'region',
+                            'collection_method', 'margin_of_error']
             meta = meta[meta['provider_code'].notna()]
             meta['provider_code'] = meta['provider_code'].astype(str).str.strip()
             meta = meta[meta['provider_code'] != '']
@@ -514,6 +558,8 @@ class EnhancedAnalyticsETL:
                 meta[col] = meta[col].where(~meta[col].isin(self.METADATA_MISSING_VALUES), None)
             # The 2024 workbook writes the top band without a thousands separator.
             meta['size_band'] = meta['size_band'].replace({'>40000': '>40,000'})
+            meta['collection_method'] = meta['collection_method'].map(normalise_collection_method)
+            meta['margin_of_error'] = pd.to_numeric(meta['margin_of_error'], errors='raise').astype(float)
 
             meta['dataset_type'] = dataset_type
             meta['year'] = self.year
@@ -524,8 +570,7 @@ class EnhancedAnalyticsETL:
 
         metadata_df = pd.concat(frames, ignore_index=True)
         metadata_df = metadata_df.drop_duplicates(subset=['provider_code', 'dataset_type', 'year'])
-        metadata_df = metadata_df[['provider_code', 'dataset_type', 'year',
-                                   'landlord_type', 'size_band', 'region']]
+        metadata_df = metadata_df[list(self.METADATA_COLUMNS)]
         self.log(f"✅ Extracted metadata for {len(metadata_df)} provider/dataset rows")
         return metadata_df
 
@@ -546,11 +591,17 @@ class EnhancedAnalyticsETL:
                     year BIGINT,
                     landlord_type VARCHAR,
                     size_band VARCHAR,
-                    region VARCHAR
+                    region VARCHAR,
+                    collection_method VARCHAR,
+                    margin_of_error DOUBLE
                 )
             """)
+            # Databases built before collection method was ingested (ADR-005, Part B).
+            con.execute("ALTER TABLE provider_metadata ADD COLUMN IF NOT EXISTS collection_method VARCHAR")
+            con.execute("ALTER TABLE provider_metadata ADD COLUMN IF NOT EXISTS margin_of_error DOUBLE")
             con.execute("DELETE FROM provider_metadata WHERE year = ?", [self.year])
-            con.execute("INSERT INTO provider_metadata SELECT * FROM metadata_df")
+            columns = ", ".join(self.METADATA_COLUMNS)
+            con.execute(f"INSERT INTO provider_metadata ({columns}) SELECT {columns} FROM metadata_df")
             con.execute("CREATE INDEX IF NOT EXISTS idx_metadata_provider ON provider_metadata(provider_code, dataset_type, year)")
             self.log(f"  ✓ Loaded {len(metadata_df)} rows into provider_metadata for {self.year}")
         finally:
@@ -757,9 +808,12 @@ def main():
     parser.add_argument('--year', type=int, help='Year of the data (e.g., 2024, 2025)')
     
     parser.add_argument('--metadata-only', action='store_true',
-                        help='Only (re)load provider_metadata (size band, region) for the given year')
+                        help='Only (re)load provider_metadata (size band, region, collection method) for the given year')
 
     args = parser.parse_args()
+    # Without --excel-path the ETL loads the 2024 workbook, whatever --year says.
+    if (args.year is None) != (args.excel_path is None):
+        parser.error("--excel-path and --year must be given together")
 
     etl = EnhancedAnalyticsETL(excel_path=args.excel_path, year=args.year)
     success = etl.run_metadata_only() if args.metadata_only else etl.run()

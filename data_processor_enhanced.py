@@ -512,8 +512,9 @@ class EnhancedTSMDataProcessor:
 
     def get_provider_metadata(self, provider_code: str, dataset_type: str, year: int = 2026) -> Dict:
         """
-        Get the regulator-published landlord type, size band and predominant
-        region for a provider. Defaults to year 2026 (latest data).
+        Get the regulator-published landlord type, size band, predominant
+        region, predominant collection method and achieved margin of error
+        for a provider. Defaults to year 2026 (latest data).
         Values are None where the regulator records none.
         """
         self._ensure_connection()
@@ -521,14 +522,15 @@ class EnhancedTSMDataProcessor:
             return {}
 
         query = """
-        SELECT landlord_type, size_band, region
+        SELECT landlord_type, size_band, region, collection_method, margin_of_error
         FROM provider_metadata
         WHERE provider_code = ? AND dataset_type = ? AND year = ?
         """
         try:
             row = self._connection.execute(query, [provider_code, dataset_type, year]).fetchone()
             if row:
-                return {'landlord_type': row[0], 'size_band': row[1], 'region': row[2]}
+                return {'landlord_type': row[0], 'size_band': row[1], 'region': row[2],
+                        'collection_method': row[3], 'margin_of_error': row[4]}
             return {}
         except Exception as e:
             self._log_error(f"Error fetching provider metadata: {str(e)}")

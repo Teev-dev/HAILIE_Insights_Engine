@@ -539,6 +539,7 @@ def main():
         # and has no peer group filter (see INDICATIVE_COMPARATORS).
         is_ranked = is_ranked_dataset(dataset_type)
         stats_dataset = comparison_dataset(dataset_type)
+        own_metadata = data_processor.get_provider_metadata(provider_code, dataset_type, year=data_year)
 
         if is_ranked:
             # Optional peer group narrowing by size band / region. resolve_peer_group
@@ -546,7 +547,7 @@ def main():
             # leave too small a group), so always use its size_band / region.
             requested_size_band, requested_region = dashboard.render_peer_group_filter(
                 data_processor.get_peer_filter_options(dataset_type, year=data_year),
-                data_processor.get_provider_metadata(provider_code, dataset_type, year=data_year),
+                own_metadata,
             )
             peer_group = analytics.resolve_peer_group(
                 [provider_code], dataset_type, requested_size_band, requested_region)
@@ -634,7 +635,8 @@ def main():
             return
         dashboard.render_executive_summary(provider_code, rankings, momentum,
                                           priority, provider_name=provider_name_only,
-                                          indicative=indicative)
+                                          indicative=indicative,
+                                          collection_method=own_metadata.get('collection_method'))
 
         # Check if mobile
         is_mobile = detect_mobile()

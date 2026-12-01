@@ -190,6 +190,36 @@ def validate():
                 print(f"  [OK] {year}: metadata for all {providers} providers "
                       f"({no_band} without size band, {no_region} without region)")
 
+    # 8. Predominant collection method and margin of error (ADR-005, Part B).
+    # Published for every landlord; the ETL normalises spellings and rejects
+    # unknown values, so every scored provider should have both.
+    print("\n  Checking collection method and margin of error...")
+    if "provider_metadata" in tables:
+        from tsm_measures import COLLECTION_METHODS
+        method_rows = con.execute("""
+            SELECT rs.year,
+                   COUNT(*) FILTER (WHERE pm.collection_method IS NULL) AS no_method,
+                   COUNT(*) FILTER (WHERE pm.margin_of_error IS NULL
+                                    OR pm.margin_of_error <= 0 OR pm.margin_of_error >= 20) AS bad_moe,
+                   list(DISTINCT pm.collection_method) AS methods
+            FROM (SELECT DISTINCT provider_code, dataset_type, year FROM raw_scores) rs
+            LEFT JOIN provider_metadata pm
+                ON rs.provider_code = pm.provider_code
+                AND rs.dataset_type = pm.dataset_type
+                AND rs.year = pm.year
+            GROUP BY rs.year
+            ORDER BY rs.year
+        """).fetchall()
+        for year, no_method, bad_moe, methods in method_rows:
+            unknown = sorted(m for m in methods if m is not None and m not in COLLECTION_METHODS)
+            if no_method or bad_moe or unknown:
+                print(f"  [FAIL] {year}: {no_method} without a collection method, "
+                      f"{bad_moe} without a valid margin of error, unknown methods {unknown} "
+                      "(rerun build_analytics_db_v2.py --metadata-only for that year)")
+                failures += 1
+            else:
+                print(f"  [OK] {year}: collection method and margin of error for every provider")
+
     con.close()
 
     print("\n" + "=" * 60)
