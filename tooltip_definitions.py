@@ -201,7 +201,7 @@ Both are published by the Regulator of Social Housing alongside each landlord's 
 
 **Small groups**
 
-A narrowed group must contain at least 5 landlords, including you. If it would contain fewer, the full peer group is used instead and the dashboard tells you so.
+A narrowed group must contain at least 5 landlords, including you. A narrowed group is never smaller than 5, for data validation and reliability. If a group would contain fewer, the full peer group is used instead and the dashboard tells you so.
 
 In a small group, one landlord's result moves every position noticeably. For example, in a group of 5 each place is worth 20 percentile points. This is an expected limitation of comparing within small groups, not an error. Treat positions in a small group as a rough guide and check them against the full peer group.
 

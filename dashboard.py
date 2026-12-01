@@ -1062,7 +1062,7 @@ class ExecutiveDashboard:
             st.warning(
                 f"Only {matched} {noun} in the group \"{requested}\" (including {subject}). "
                 f"Groups smaller than {peer_group.get('min_peer_group_size')} "
-                f"are not used, because one landlord's result would move every position sharply. "
+                f"are never used, for data validation and reliability. "
                 f"Showing all {peer_group.get('peer_group_size', 0)} {dataset_type} providers instead."
             )
             return

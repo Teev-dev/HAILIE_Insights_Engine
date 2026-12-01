@@ -74,7 +74,9 @@ At the minimum of 5, every method group is usable except LCRA SMS (2) and LCHO f
 
 5. **Rank, percentiles and Priority are recalculated within the chosen group.** Per-measure percentiles for a filtered group are computed at query time (`_peer_percentiles()`); the pre-calculated `calculated_percentiles` table is still used when no filter is applied.
 
-6. **Minimum group of 5 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord. A smaller group falls back to the whole dataset and the dashboard says so.
+6. **Minimum group of 5 landlords** (`MIN_PEER_GROUP_SIZE`), counting the selected landlord, for every filter and every dataset. A smaller group falls back to the whole dataset and the dashboard says so. **5 is a floor and must not be lowered**, for data validation and reliability: a narrowed peer group of fewer than 5 landlords is never used.
+
+   *Known exception, not yet resolved.* The COMBINED dataset has only 2 providers in each year (2024 to 2026). With no filter, they are ranked against each other, which is a comparison below the floor. This predates the decision and is an open question below.
 
    *History.* The minimum shipped as 10 in commit `213bb47` (25 November 2026), written in an AI-assisted session. No document, ADR, test rationale or Regulator publication gave a basis for 10. On 1 December 2026 the owner set it to 5, so that more narrowed groups can be used, particularly for LCHO, where 10 ruled out almost every filter.
 
@@ -134,7 +136,7 @@ Part B:
 
 ## Open questions
 
-- **The minimum group size.** Set to 5 on 1 December 2026 (decision 6). Whether LCHO should have its own minimum is not decided.
+- **COMBINED providers.** The COMBINED dataset has 2 providers per year, so its unfiltered peer group is below the floor in decision 6. How the tool should show their rank and percentiles is not decided.
 - Whether `landlord_type` should become a filter. The December 2026 review raised landlord type and supported housing as partial answers to "degree of difficulty".
 - That the Part A reasoning quoted from code comments reflects the decision made at the time.
 - Should the UI state that LCHO has only one usable collection method group, or hide that filter for LCHO?
