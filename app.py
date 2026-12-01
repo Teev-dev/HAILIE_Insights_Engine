@@ -5,14 +5,16 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 from data_processor_enhanced import EnhancedTSMDataProcessor
-from analytics_refactored import TSMAnalytics, MAX_COMPARE_PROVIDERS, MIN_COMPARE_PROVIDERS
+from analytics_refactored import (
+    TSMAnalytics, MAX_COMPARE_PROVIDERS, MIN_COMPARE_PROVIDERS, comparison_dataset, is_ranked_dataset,
+)
 from dashboard import ExecutiveDashboard
 from styles import apply_css
 from mobile_utils import detect_mobile, mobile_friendly_columns, render_mobile_info, should_show_component
 from contextlib import contextmanager
 from config import DB_PATH, FEEDBACK_FORM_ENABLED
 from tsm_measures import LCHO_EXCLUDED
-from tooltip_definitions import WHATS_NEW_MESSAGE
+from tooltip_definitions import WHATS_NEW_MESSAGE, TooltipDefinitions
 import html
 import os
 
@@ -306,16 +308,16 @@ def render_dataset_indicator(dataset_type: str, peer_count: int, peer_label: str
     """
     if dataset_type == 'LCRA':
         color = "#0B5C70"  # Deep HAILIE Teal
-        description = "Large-scale Council & Registered Providers"
+        description = "Low Cost Rental Accommodation (rented homes)"
         note = "Full TSM metrics including repairs satisfaction"
     elif dataset_type == 'LCHO':
         color = "#1F94A3"  # Bright Teal
-        description = "Large-scale Voluntary Transfer Organizations"
+        description = "Low Cost Home Ownership (shared ownership homes)"
         note = "Core TSM metrics (repairs metrics not applicable)"
     else:
         color = "#6C7A89"  # Charcoal Muted
-        description = "Combined Dataset"
-        note = "Providers with combined reporting"
+        description = "Combined return (rented and shared ownership homes)"
+        note = "Not ranked: positions shown are indicative only"
 
     safe_dataset = html.escape(dataset_type)
     safe_description = html.escape(description)
@@ -532,28 +534,43 @@ def main():
         analytics = TSMAnalytics(data_processor, year=data_year)
         dashboard = ExecutiveDashboard()
 
-        # Optional peer group narrowing by size band / region. resolve_peer_group
-        # returns the filter actually in force (it drops a filter that would
-        # leave too small a group), so always use its size_band / region.
-        requested_size_band, requested_region = dashboard.render_peer_group_filter(
-            data_processor.get_peer_filter_options(dataset_type, year=data_year),
-            data_processor.get_provider_metadata(provider_code, dataset_type, year=data_year),
-        )
-        peer_group = analytics.resolve_peer_group(
-            [provider_code], dataset_type, requested_size_band, requested_region)
+        # A provider in an unranked dataset (COMBINED) is not ranked among its
+        # own dataset. It is shown indicative positions against other datasets
+        # and has no peer group filter (see INDICATIVE_COMPARATORS).
+        is_ranked = is_ranked_dataset(dataset_type)
+        stats_dataset = comparison_dataset(dataset_type)
+
+        if is_ranked:
+            # Optional peer group narrowing by size band / region. resolve_peer_group
+            # returns the filter actually in force (it drops a filter that would
+            # leave too small a group), so always use its size_band / region.
+            requested_size_band, requested_region = dashboard.render_peer_group_filter(
+                data_processor.get_peer_filter_options(dataset_type, year=data_year),
+                data_processor.get_provider_metadata(provider_code, dataset_type, year=data_year),
+            )
+            peer_group = analytics.resolve_peer_group(
+                [provider_code], dataset_type, requested_size_band, requested_region)
+            peer_count = peer_group['peer_group_size'] - 1  # Exclude the current provider
+            peer_label = (
+                dashboard.describe_peer_group(dataset_type, peer_group['size_band'], peer_group['region'])
+                if peer_group['is_filtered'] else None
+            )
+            peer_heading = peer_label or f"{dataset_type} Peer Group"
+        else:
+            peer_group = analytics.resolve_peer_group([], stats_dataset)
+            peer_count = peer_group['peer_group_size']  # The provider is not one of them
+            stats_name = TooltipDefinitions.DATASET_PLAIN_NAMES.get(stats_dataset, stats_dataset)
+            peer_label = f"{stats_name} providers, for indicative comparison only"
+            peer_heading = f"Indicative, against {stats_name} providers"
         peer_size_band = peer_group['size_band']
         peer_region = peer_group['region']
-        peer_count = peer_group['peer_group_size'] - 1  # Exclude the current provider
-        peer_label = (
-            dashboard.describe_peer_group(dataset_type, peer_size_band, peer_region)
-            if peer_group['is_filtered'] else None
-        )
-        peer_heading = peer_label or f"{dataset_type} Peer Group"
 
         # Display dataset indicator
         render_dataset_indicator(dataset_type, peer_count, peer_label)
         if peer_group['fallback']:
             dashboard.render_peer_group_notice(peer_group, dataset_type)
+        if not is_ranked:
+            st.info(TooltipDefinitions.get_combined_note())
 
         # Load provider data with automatic dataset detection (pass provider name without code)
         df = data_processor.load_default_data(provider_code, provider_name_only, year=data_year)
@@ -591,9 +608,14 @@ def main():
         applicable_measures = data_processor.get_applicable_measures(dataset_type)
 
         # Calculate key metrics within the correct peer group
-        rankings = analytics.calculate_rankings(
-            df, "All Providers", dataset_type,
-            size_band=peer_size_band, region=peer_region, include_provider_codes=[provider_code])
+        if is_ranked:
+            rankings = analytics.calculate_rankings(
+                df, "All Providers", dataset_type,
+                size_band=peer_size_band, region=peer_region, include_provider_codes=[provider_code])
+            indicative = None
+        else:
+            rankings = {}
+            indicative = analytics.indicative_rankings(provider_code, dataset_type)
         momentum = analytics.calculate_momentum(df, provider_code, provider_name_only, dataset_type=dataset_type)
 
         # Get dataset-specific correlations for priority calculation
@@ -606,8 +628,13 @@ def main():
             size_band=peer_size_band, region=peer_region)
 
         # Executive Summary
+        if not is_ranked and not indicative:
+            st.error("We couldn't work out where this provider would rank. Try another provider or refresh.")
+            data_processor.close()
+            return
         dashboard.render_executive_summary(provider_code, rankings, momentum,
-                                          priority, provider_name=provider_name_only)
+                                          priority, provider_name=provider_name_only,
+                                          indicative=indicative)
 
         # Check if mobile
         is_mobile = detect_mobile()
@@ -664,15 +691,19 @@ def main():
                     dashboard.render_performance_analysis(detailed_analysis)
 
             with st.expander("Measure Correlations", expanded=False):
-                st.markdown(f"### Correlation Analysis - {dataset_type} Dataset")
+                st.markdown(f"### Correlation Analysis - {stats_dataset} Dataset")
 
                 # Get dataset-specific correlations
-                correlations = data_processor.get_dataset_correlations(dataset_type, year=data_year)
+                correlations = data_processor.get_dataset_correlations(stats_dataset, year=data_year)
 
                 if dataset_type == 'LCHO':
                     st.info("Correlations calculated using LCHO providers only (excluding repairs metrics)")
                 else:
                     st.info("Correlations calculated using LCRA providers with all metrics")
+                if not is_ranked:
+                    st.caption(
+                        "This provider is not ranked, so correlations and Priority use rented "
+                        "housing (LCRA) providers, for indicative comparison only.")
                 if peer_group['is_filtered']:
                     st.caption(
                         f"Correlations are measured across all {dataset_type} providers, not just your "
@@ -681,7 +712,8 @@ def main():
                 dashboard.render_correlation_analysis(correlations, priority)
 
             with st.expander("Priority Matrix", expanded=False):
-                st.markdown(f"### Priority Matrix - {dataset_type} Context")
+                st.markdown(f"### Priority Matrix - {stats_dataset} Context"
+                            + ("" if is_ranked else " (indicative)"))
 
                 # Filter priority matrix for LCHO if needed
                 if dataset_type == 'LCHO' and priority:

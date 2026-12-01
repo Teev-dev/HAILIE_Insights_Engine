@@ -2,7 +2,7 @@
 
 **ADR Number:** 007
 **Date:** December 2026 (retrospective; the change was merged on 1 December 2026)
-**Status:** Proposed (retrospective record of a change already merged in PR #62; awaiting owner acceptance)
+**Status:** Accepted (1 December 2026). Retrospective record of a change merged in PR #62.
 **Authors:** TS
 
 ## Title

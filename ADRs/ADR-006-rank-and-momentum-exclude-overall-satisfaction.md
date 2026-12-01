@@ -2,7 +2,7 @@
 
 **ADR Number:** 006
 **Date:** December 2026 (retrospective; the change was merged on 1 December 2026)
-**Status:** Proposed (retrospective record of a change already merged in PR #60; awaiting owner acceptance)
+**Status:** Accepted (1 December 2026). Retrospective record of a change merged in PR #60.
 **Authors:** TS
 
 ## Title
@@ -16,7 +16,7 @@ The change was reviewed and merged in PR #58 on 1 December 2026. #58 was stacked
 
 Overall satisfaction (TP01) asks tenants how satisfied they are with the service overall. The other satisfaction measures ask about specific parts of the service (repairs, safety, communication, complaints handling and so on). Before this change, Rank averaged all of a landlord's measures including TP01, and Momentum averaged the year-on-year change across all of them.
 
-The reasoning in this paragraph is reconstructed for this record; #58 and #60 state what changed, not why, and it needs the owner's confirmation. Including TP01 in the average counts overall satisfaction twice: once directly, and again through the specific measures that drive it. It also mixes a summary judgement with the measures it summarises. Priority already left TP01 out, and the correlations behind Priority use TP01 as the outcome being explained, so Rank and Momentum were inconsistent with the rest of the tool.
+The reasoning in this paragraph was reconstructed for this record, because #58 and #60 state what changed, not why. The owner confirmed it on 1 December 2026. Including TP01 in the average counts overall satisfaction twice: once directly, and again through the specific measures that drive it. It also mixes a summary judgement with the measures it summarises. Priority already left TP01 out, and the correlations behind Priority use TP01 as the outcome being explained, so Rank and Momentum were inconsistent with the rest of the tool.
 
 ## Decision(s)
 
