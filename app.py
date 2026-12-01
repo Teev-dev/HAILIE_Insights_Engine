@@ -308,16 +308,16 @@ def render_dataset_indicator(dataset_type: str, peer_count: int, peer_label: str
     """
     if dataset_type == 'LCRA':
         color = "#0B5C70"  # Deep HAILIE Teal
-        description = "Large-scale Council & Registered Providers"
+        description = "Low Cost Rental Accommodation (rented homes)"
         note = "Full TSM metrics including repairs satisfaction"
     elif dataset_type == 'LCHO':
         color = "#1F94A3"  # Bright Teal
-        description = "Large-scale Voluntary Transfer Organizations"
+        description = "Low Cost Home Ownership (shared ownership homes)"
         note = "Core TSM metrics (repairs metrics not applicable)"
     else:
         color = "#6C7A89"  # Charcoal Muted
-        description = "Combined Dataset"
-        note = "Providers with combined reporting"
+        description = "Combined return (rented and shared ownership homes)"
+        note = "Not ranked: positions shown are indicative only"
 
     safe_dataset = html.escape(dataset_type)
     safe_description = html.escape(description)
