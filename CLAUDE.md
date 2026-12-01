@@ -177,7 +177,14 @@ See `MAINTENANCE.md` for the full annual update procedure.
 3. Run locally: `streamlit run app.py`
 4. Test Docker build: `docker build -t hailie-insights . && docker run -p 8501:8501 -e PORT=8501 hailie-insights`
 5. Open draft PRs for all changes — no direct commits to `main`
-6. Architectural changes require an ADR (see `ADRs/` for format)
+6. Architectural changes require an ADR **in the same PR as the change** (see `ADRs/` for format). A PR that needs one and does not have one must not be merged. An ADR is always required for:
+   - a new or changed database table, column or view
+   - a new ETL stage, or reading a new column from the source data
+   - a change to how Rank, Momentum or Priority is calculated
+   - a new runtime dependency or external service
+   - a change to how the app is built or deployed
+
+   `tests/test_adr_coverage.py` fails if the database has a table, view or column that no ADR names, and the `Tests` workflow runs it on every PR. The PR template asks which of the cases above apply. `provider_metadata` shipped without an ADR in November 2026 (recorded afterwards in ADR-005); this rule exists so that does not happen again.
 
 ## Autonomous Session Protocol
 
@@ -194,7 +201,9 @@ When working without real-time human supervision:
 
 | Action | Why | Instead |
 |--------|-----|---------|
-| Edit governance docs (MASTERPLAN.md, ADRs, this file) | Require human consensus | Create handoff plan |
+| Edit governance docs (MASTERPLAN.md, accepted ADRs, this file) | Require human consensus | Create handoff plan |
+| Ship a change that needs an ADR without one | The decision goes unrecorded and unreviewed | Add a new ADR file with `Status: Proposed` to the same PR, for the owner to accept in review |
+| Add to the grandfathered lists in `tests/test_adr_coverage.py` | Silences the check that enforces ADRs | Write or extend the ADR |
 | Deploy to production | Requires human verification | Document in handoff plan |
 | Skip tests or hooks | Undermines quality guarantees | Fix the underlying issue |
 | Guess at domain logic | Housing rules have regulatory implications | Flag for domain review |
