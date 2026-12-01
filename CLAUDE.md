@@ -97,7 +97,7 @@ scores = processor.get_provider_scores(provider_code, dataset_type=dataset_type)
 
 `.dockerignore` is **allowlist-shaped**: everything in the repo is excluded from the build context unless explicitly re-included with a `!path` line. Adding a new file does **not** ship it to production by default — you must opt it in. This prevents accidental leaks of docs, credentials, scratch files, or dev scripts.
 
-When adding a new runtime module, add an explicit `!path` entry to `.dockerignore`. Verify with `docker build -t hailie-insights . && docker run --rm hailie-insights find /app -type f` before merging.
+When adding a new runtime module, add an explicit `!path` entry to `.dockerignore`. Verify with `docker build -t hailie-insights . && docker run --rm --entrypoint find hailie-insights /app -type f` before merging. The `--entrypoint` override is required: the image's `entrypoint.sh` ignores its arguments and starts the app, so `docker run --rm hailie-insights find ...` hangs on a running server instead of listing files.
 
 ### Secret scanning — CRITICAL
 
@@ -125,19 +125,21 @@ logger.info(f"Loading data for provider {provider_code}")
 
 ### Year defaults — IMPORTANT
 
-All query methods in `data_processor_enhanced.py` default to the latest-ingested year (currently `year=2026`). These must be updated when new TSM data is ingested. Line numbers drift as the file evolves — grep is the source of truth:
+All query methods in `data_processor_enhanced.py` default to the latest-ingested year (currently `year=2026`), and `analytics_refactored.py` and `app.py` each hold the latest year in a constant. These must be updated when new TSM data is ingested. Line numbers drift as the file evolves — grep is the source of truth:
 
 ```bash
-grep -rn "year.*=.*2026\|year = 2026\|latest_year.*2026\|prior_year.*2025\|CURRENT_DATA_YEAR" --include="*.py"
+grep -rn "year.*=.*2026\|year = 2026\|latest_year.*2026\|prior_year.*2025\|CURRENT_DATA_YEAR\|LATEST_DATA_YEAR" --include="*.py"
 ```
 
 Sites that change every refresh:
 
-- `data_processor_enhanced.py` — 8 method default parameters (`year: int = YYYY`), 1 hardcoded SQL literal in `get_provider_dataset_type` (`WHERE … year = YYYY` — not a parameter default, grep for `AND year =`), plus docstrings and comments.
-- `analytics_refactored.py` — `calculate_momentum()` has ~18 literal year references across four return branches (success / insufficient_data / no_comparison / error): the docstring, two `get_provider_scores(..., year=YYYY, ...)` calls, `provider_N-1`/`provider_N` + `scores_N-1`/`scores_N` local vars, the per-measure `score_N-1`/`score_N` dict keys, and `latest_year`/`prior_year` in every return.
-- `dashboard.py` — two `.get()` fallback literals: `latest_year` and `prior_year`.
+- `data_processor_enhanced.py` — 12 method default parameters (`year: int = YYYY`), plus docstrings and comments. There is no hardcoded year in the SQL itself.
+- `analytics_refactored.py` — the `LATEST_DATA_YEAR` constant. `calculate_momentum()` and the provider comparison derive the latest and prior year from it (or from the year bound to `TSMAnalytics(year=...)`), so there are no other year literals to change.
+- `dashboard.py` — the `.get('latest_year', YYYY)` / `.get('prior_year', YYYY-1)` fallback literals, in two places.
 - `app.py` — `CURRENT_DATA_YEAR` constant.
 - `validate_etl.py` — `TEST_PROVIDERS`, the multi-year assertion, and the LCHO count loop.
+- `build_analytics_db_v2.py` — a column mapping per year of source workbook (offline ETL only).
+- `tooltip_definitions.py` — `PROVIDER_SUCCESSION_NOTES` needs a review each year, not a year edit (see `MAINTENANCE.md`).
 
 See `MAINTENANCE.md` for the full annual update procedure.
 
@@ -156,7 +158,7 @@ See `MAINTENANCE.md` for the full annual update procedure.
 ## Edge Cases
 
 - **LCHO missing TP02-04:** Any code iterating TP01-TP12 must handle missing measures for LCHO providers. Check `dataset_type` before assuming all 12 measures exist.
-- **Momentum placeholder:** Momentum is fully implemented for 2024→2025 comparison. If only one year of data exists for a provider, momentum returns `disabled: True`.
+- **Momentum:** Compares a provider's latest year with the year before (currently 2025→2026). The headline is the change in overall satisfaction (TP01); the average change covers the other measures only. If the provider has no results in either of the two years, momentum returns `disabled: True`.
 - **Combined providers:** Some providers appear in both LCRA and LCHO datasets. The system handles this by comparing them within each dataset separately.
 
 ## Development Workflow
