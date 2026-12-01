@@ -16,8 +16,9 @@ This is not generic analytics software. Understand these domain facts before mak
 - **Two provider types exist:**
   - **LCRA** (Low Cost Rental Accommodation) — 349 providers in the 2026 data, all 12 measures
   - **LCHO** (Low Cost Home Ownership) — 60 providers in the 2026 data, TP01 + TP05-TP12 only (TP02-TP04 repairs measures do not apply)
-  - Counts change each year (355 and 56 in 2024). A further 2 providers per year report a single COMBINED return.
-- **Peer comparisons must be isolated by type.** Never mix LCRA and LCHO providers in rankings or percentiles.
+  - Counts change each year (355 and 56 in 2024). A further 2 providers per year report a single COMBINED return; these are not ranked (see Edge Cases).
+- **Peer comparisons must be isolated by type.** Never mix LCRA and LCHO providers in rankings or percentiles. The one exception is COMBINED providers (see Edge Cases), which are shown an indicative position against LCRA and LCHO but are never added to either ranking.
+- **A narrowed peer group is never smaller than 5 landlords** (`MIN_PEER_GROUP_SIZE`, ADR-005 decision 6). 5 is a floor and must not be lowered: below 5, one landlord's result moves every percentile and quartile too far for the comparison to be dependable. Groups of 5 to 9 are used, and the dashboard and use policy state their instability as an expected limitation.
 - **Providers use these insights for board reporting and regulatory compliance.** Accuracy is not optional.
 - **The data is public.** No personal data is collected, stored, or processed. However, treat provider performance data with care — it informs real organisational decisions.
 
@@ -166,7 +167,8 @@ See `MAINTENANCE.md` for the full annual update procedure.
 
 - **LCHO missing TP02-04:** Any code iterating TP01-TP12 must handle missing measures for LCHO providers. Check `dataset_type` before assuming all 12 measures exist.
 - **Momentum:** Compares a provider's latest year with the year before (currently 2025→2026). The headline is the change in overall satisfaction (TP01); the average change covers the other measures only. If the provider has no results in either of the two years, momentum returns `disabled: True`.
-- **Combined providers:** Some providers appear in both LCRA and LCHO datasets. The system handles this by comparing them within each dataset separately.
+- **Providers in both datasets:** Some providers report in both LCRA and LCHO under the same `provider_code` (e.g. West Kent / LH3827). They are ranked within each dataset separately; always pass `dataset_type` (see "LCRA vs LCHO isolation").
+- **COMBINED providers:** About 2 providers a year send one combined return covering rented and shared ownership homes, loaded as dataset `COMBINED`. They are **not ranked** (ADR-008): two is below the minimum peer group, and how comparable a combined return is with LCRA or LCHO has not been investigated. Their page shows an indicative position among LCRA and among LCHO providers, without adding them to either ranking. Their percentiles, peer averages, correlations and Priority are indicative against LCRA. Use `is_ranked_dataset()` and `comparison_dataset()` in `analytics_refactored.py`; do not special-case `'COMBINED'` elsewhere. They have no peer group filter and cannot be placed side by side in the comparison view.
 
 ## Development Workflow
 
