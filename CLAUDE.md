@@ -14,8 +14,9 @@ This is not generic analytics software. Understand these domain facts before mak
 
 - **TSM data** is published annually by the Regulator of Social Housing. It measures tenant satisfaction across 12 standardised measures (TP01-TP12).
 - **Two provider types exist:**
-  - **LCRA** (Low Cost Rental Accommodation) — 355 providers, all 12 measures
-  - **LCHO** (Low Cost Home Ownership) — 56 providers, TP01 + TP05-TP12 only (TP02-TP04 repairs measures do not apply)
+  - **LCRA** (Low Cost Rental Accommodation) — 349 providers in the 2026 data, all 12 measures
+  - **LCHO** (Low Cost Home Ownership) — 60 providers in the 2026 data, TP01 + TP05-TP12 only (TP02-TP04 repairs measures do not apply)
+  - Counts change each year (355 and 56 in 2024). A further 2 providers per year report a single COMBINED return.
 - **Peer comparisons must be isolated by type.** Never mix LCRA and LCHO providers in rankings or percentiles.
 - **Providers use these insights for board reporting and regulatory compliance.** Accuracy is not optional.
 - **The data is public.** No personal data is collected, stored, or processed. However, treat provider performance data with care — it informs real organisational decisions.
@@ -27,16 +28,22 @@ This is not generic analytics software. Understand these domain facts before mak
 ├── dashboard.py                 # Executive dashboard rendering (presentation only)
 ├── analytics_refactored.py      # Analytics engine (business logic)
 ├── data_processor_enhanced.py   # DuckDB data access layer (all database queries)
+├── tsm_measures.py              # Measure codes, descriptions and which measures apply or count towards rank
 ├── config.py                    # Data path resolution (DATA_PATH env var)
 ├── styles.py                    # CSS styling and theme
 ├── tooltip_definitions.py       # UI help text definitions
 ├── mobile_utils.py              # Responsive layout detection and utilities
+├── feedback_service.py          # In-app feedback form delivery
+├── pages/
+│   └── privacy_policy.py        # Privacy and Use Policy page
 ├── build_analytics_db_v2.py     # ETL pipeline (offline, development only)
+├── validate_etl.py              # Post-ETL database checks (offline, development only)
+├── tests/                       # Unit tests (stdlib unittest)
 ├── data/
 │   ├── hailie_analytics_v2.duckdb  # Pre-built analytics database (runtime)
 │   └── source/                     # Source .xlsx files (not in Docker image)
-├── config.py                    # DATA_PATH env var resolution
 ├── Dockerfile                   # Container build (python:3.11-slim, non-root)
+├── entrypoint.sh                # Container start script (fixes volume permissions, runs Streamlit)
 ├── railway.toml                 # Railway deployment config
 ├── MASTERPLAN.md                # Project vision and principles
 ├── ADRs/                        # Architecture Decision Records

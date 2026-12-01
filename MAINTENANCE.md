@@ -77,11 +77,13 @@ Extend `TEST_PROVIDERS` with new-year entries, the LCHO count loop, and the mult
 
 ### Quick search command
 
+Search for the year being replaced. For example, when ingesting 2027 data, search for 2026:
+
 ```bash
-grep -rn "year.*=.*2025\|year = 2025" *.py
+grep -rn "year.*=.*2026\|year = 2026" *.py
 ```
 
-This should return zero results after the update is complete.
+After the update, the only results should be ones that are meant to name that year: its column mapping in `build_analytics_db_v2.py`, and the `prior_year` fallback in `dashboard.py`.
 
 ## Providers missing from the new year
 
