@@ -188,7 +188,7 @@ For a fuller explanation, open the dropdown underneath each card.
         'Face to face': 'Face-to-face survey',
         'SMS': 'Text message survey',
         'Other': 'Other survey method',
-        'No predominant method': 'Mixed survey methods',
+        'No predominant method': 'No predominant method',
     }
 
     @staticmethod
@@ -203,7 +203,7 @@ For a fuller explanation, open the dropdown underneath each card.
     def get_collection_method_help():
         """Text for the "About the survey method" expander."""
         return """
-The label beside a landlord's name shows how it mainly collected its tenant survey responses, as published by the Regulator of Social Housing. A method is shown when it gave more than half of the responses. Otherwise the label reads **Mixed survey methods**.
+The label beside a landlord's name shows how it mainly collected its tenant survey responses, as published by the Regulator of Social Housing. A method is shown when it gave more than half of the responses. Otherwise the label reads **No predominant method**, the Regulator's own wording.
 
 **Survey method affects scores.** In the Regulator's 2025/26 results, average overall satisfaction was 84.5% for postal surveys, 79.8% face to face, 71.2% by telephone and 62.5% online. Landlords that used the same method are easier to compare fairly.
 
