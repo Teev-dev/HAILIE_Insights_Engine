@@ -11,6 +11,7 @@ app.py, dashboard.py and styles.py are read as text only.
 """
 
 import os
+import re
 import unittest
 
 from tooltip_definitions import TooltipDefinitions
@@ -104,6 +105,35 @@ class UsePolicyTests(unittest.TestCase):
         for name in ("app.py", os.path.join("pages", "privacy_policy.py"),
                      os.path.join(".streamlit", "pages.toml")):
             self.assertIn("Privacy and Use Policy", _read(name), name)
+
+
+class NoEmojiTests(unittest.TestCase):
+    """Shipped copy is emoji-free. Arrows are allowed only as plain text glyphs."""
+
+    SHIPPED = ("app.py", "dashboard.py", "tooltip_definitions.py", "analytics_refactored.py",
+               "styles.py", "mobile_utils.py", os.path.join("pages", "privacy_policy.py"))
+
+    def test_no_emoji_characters_or_emoji_presentation(self):
+        emoji = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+        for name in self.SHIPPED:
+            self.assertIsNone(emoji.search(_read(name)), name)
+
+    def test_momentum_icons_are_text_arrows(self):
+        from analytics_refactored import TSMAnalytics
+        import pandas as pd
+
+        class Scores:
+            def __init__(self, change):
+                self.change = change
+
+            def get_provider_scores(self, provider_code, year=None, dataset_type=None):
+                score = 70.0 + (self.change if year == 2026 else 0.0)
+                return pd.DataFrame({"tp_measure": ["TP01", "TP05"], "score": [score, score]})
+
+        for change in (5.0, 0.0, -5.0):
+            icon = TSMAnalytics(Scores(change)).calculate_momentum(None, "X", dataset_type="LCRA")["momentum_icon"]
+            self.assertTrue(icon.endswith("\ufe0e"), repr(icon))
+            self.assertNotIn("\ufe0f", icon)
 
 
 if __name__ == "__main__":

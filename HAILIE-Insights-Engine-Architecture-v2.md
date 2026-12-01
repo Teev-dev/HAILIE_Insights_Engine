@@ -79,7 +79,7 @@ The HAILIE Insights Engine is a specialized analytics platform that transforms U
 **Technology:** Python with NumPy, SciPy, Pandas
 
 **Core Capabilities:**
-- **Ranking Analysis:** Quartile-based peer comparison using percentiles
+- **Ranking Analysis:** Quartile-based peer comparison. Providers are ranked on the plain average of their raw scores, excluding overall satisfaction (TP01)
 - **Momentum Tracking:** Year-over-year performance trend analysis (ready for 2026)
 - **Priority Identification:** Correlation-based improvement area detection
 - **Statistical Methods:** Spearman correlation, percentile rankings, weighted scoring
@@ -210,7 +210,7 @@ User Selects Provider
         │
         ├─→ Retrieve Pre-calculated Percentiles
         ├─→ Retrieve Correlations
-        ├─→ Calculate Composite Scores
+        ├─→ Average Scores (excluding TP01)
         └─→ Generate Insights
         │
         ▼
