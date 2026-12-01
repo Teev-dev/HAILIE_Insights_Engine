@@ -1,0 +1,30 @@
+name: Tests
+
+# Runs the unit tests on every pull request and on main. The suite includes
+# tests/test_adr_coverage.py, which fails when the database gains a table or
+# column that no ADR describes.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the locked dependencies
+        run: |
+          pip install uv==0.13.11
+          uv export --frozen --no-dev --no-emit-project -o requirements.txt
+          uv pip install --system --require-hashes -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover tests
