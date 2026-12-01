@@ -107,6 +107,10 @@ class AppTests(unittest.TestCase):
         self.assertIn("method-badge", badge)
         self.assertEqual(ExecutiveDashboard.collection_method_badge(None), "")
 
+    def test_no_predominant_method_keeps_the_regulators_wording(self):
+        badge = ExecutiveDashboard.collection_method_badge("No predominant method")
+        self.assertIn(">No predominant method</span>", badge)
+
     def test_badge_escapes_unexpected_values(self):
         badge = ExecutiveDashboard.collection_method_badge("<script>x</script>")
         self.assertNotIn("<script>", badge)
