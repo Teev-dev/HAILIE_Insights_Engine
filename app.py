@@ -100,7 +100,7 @@ def render_landing_hero():
                 opacity: 0.95;
                 color: white;
                 line-height: 1.4;
-            ">Transform Your TSM Performance Into Executive Intelligence</p>
+            ">See where you stand, which way you're moving and where to look first</p>
         </div>
         """, unsafe_allow_html=True)
     else:
@@ -108,7 +108,7 @@ def render_landing_hero():
         st.markdown("""
         <div class="hero-section">
             <h1 class="hero-title">TSM Insights by HAILIE</h1>
-            <p class="hero-tagline">Transform Your TSM Performance Into Executive Intelligence</p>
+            <p class="hero-tagline">See where you stand, which way you're moving and where to look first</p>
         </div>
         """,
                     unsafe_allow_html=True)
@@ -130,7 +130,7 @@ def render_features_overview():
             st.markdown("Track your 12-month performance trajectory across key satisfaction measures.")
 
             st.markdown("**Your Priority**")
-            st.markdown("Identify the single most critical area for improvement based on data-driven analysis.")
+            st.markdown("See which measure to look at first, based on where you rank lowest and how closely each measure is linked to overall satisfaction.")
     else:
         # Desktop version - use custom HTML grid
         st.markdown("""
@@ -139,8 +139,8 @@ def render_features_overview():
                 <div class="feature-icon-professional rank-icon"></div>
                 <p class="feature-title">Your Rank</p>
                 <p class="feature-description">
-                    See exactly how your housing provider compares to peers with quartile-based scoring. 
-                    Get clear visual indicators showing your competitive position.
+                    See exactly how your housing provider compares to peers with quartile-based scoring.
+                    See your position among similar landlords.
                 </p>
             </div>
             <div class="feature-card">
@@ -155,8 +155,8 @@ def render_features_overview():
                 <div class="feature-icon-professional priority-icon"></div>
                 <p class="feature-title">Your Priority</p>
                 <p class="feature-description">
-                    Identify the single most critical area for improvement based on data-driven 
-                    correlation analysis with overall tenant satisfaction.
+                    See which measure to look at first, based on where you rank lowest and
+                    how closely each measure is linked to overall satisfaction.
                 </p>
             </div>
         </div>
@@ -214,7 +214,7 @@ def render_footer(caption: str):
         '/<a href="https://creativecommons.org/licenses/by/4.0/" style="color: #94A3B8;">CC-BY 4.0</a>.'
         '</p>'
         '<p style="text-align: center; font-size: 0.85em; color: #666; margin-top: 0.25rem;">'
-        '<a href="/privacy_policy" target="_self">Privacy Policy</a>'
+        '<a href="/privacy_policy" target="_self">Privacy and Use Policy</a>'
         '</p>',
         unsafe_allow_html=True
     )

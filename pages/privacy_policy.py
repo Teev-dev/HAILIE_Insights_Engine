@@ -1,15 +1,15 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Privacy Policy | HAILIE TSM Insights",
+    page_title="Privacy and Use Policy | HAILIE TSM Insights",
     page_icon="🔒",
     layout="centered"
 )
 
-st.title("🔒 Privacy Policy")
+st.title("Privacy and Use Policy")
 
 st.markdown("""
-**Last Updated:** January 2026
+**Last Updated:** December 2026
 
 ---
 
@@ -89,6 +89,41 @@ Our application may use session cookies to:
 
 ---
 
+## Using these insights responsibly
+
+TSM Insights is a free tool built by volunteers. It presents the Tenant Satisfaction Measures published by the Regulator of Social Housing. It is independent of the Regulator and is not endorsed by it.
+
+**What the tool is for**
+
+- Helping landlords, boards and residents see where a landlord stands, how its results have changed and where to look first.
+- Starting a conversation that is then tested against other evidence.
+
+**What the tool is not**
+
+- It is not a judgement on the quality of a landlord or its staff.
+- It is not a league table. Ranks are shown so that a landlord can understand its own position among similar landlords.
+- It is not a prediction of any regulatory judgement or grading.
+
+**Limits you should know about**
+
+- **Collection method.** Landlords choose how to survey their tenants, and average scores differ between methods. The Regulator describes the method used as fundamental context for assessing a landlord's scores ([2025/26 headline report](https://www.gov.uk/government/statistics/tenant-satisfaction-measures-202526/tenant-satisfaction-measures-202526-headline-report)). The tool does not adjust for it.
+- **Context.** The tool does not adjust for the type or age of homes, local deprivation, tenant demographics or how difficult a service is to deliver.
+- **Margin of error.** Every score is a survey estimate. Small differences may not be real.
+- **Correlation.** Links between measures show which ones move together across landlords. They do not show cause.
+- **Coverage.** The tool covers the 12 tenant perception measures for landlords in the Regulator's published data. It does not cover the management measures.
+
+**How we ask you to use it**
+
+1. Choose a fair peer group before you look at the scores.
+2. Check that a difference is larger than the margin of error.
+3. Verify what you see against your own evidence: performance reporting, complaints, transactional surveys and what tenants and staff tell you.
+4. Visit, ask and listen before you decide. Build your plan on that work, informed by the data.
+5. Do not use these results on their own to set strategy, to judge individuals or teams, or to criticise another landlord in public.
+
+If you think a figure is wrong, tell us. Please never include personal or resident details.
+
+---
+
 ## Data Insights Disclaimer
 
 **Important Notice Regarding Analytics and Insights:**
@@ -125,7 +160,7 @@ If you have questions or concerns about this Privacy Policy or our data practice
 """)
 
 st.markdown("---")
-st.caption("HAILIE TSM Insights Engine | Privacy Policy")
+st.caption("HAILIE TSM Insights Engine | Privacy and Use Policy")
 
 if st.button("← Back to Dashboard"):
     st.switch_page("app.py")

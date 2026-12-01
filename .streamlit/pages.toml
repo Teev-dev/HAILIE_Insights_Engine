@@ -5,5 +5,5 @@ icon = ":material/home:"
 
 [[pages]]
 path = "pages/privacy_policy.py"
-name = "Privacy Policy"
+name = "Privacy and Use Policy"
 icon = ":material/lock:"
