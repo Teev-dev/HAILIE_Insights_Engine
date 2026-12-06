@@ -33,6 +33,14 @@ When you use our analytics platform, we may automatically collect:
 - Search queries within the application
 - Any feedback or communications you submit
 
+### If You Use the Feedback Form
+When you send a report or suggestion through the form on the dashboard, we receive:
+- What you wrote, and the type of report you chose
+- The landlord and dataset you were looking at, if any
+- Your email address, only if you choose to give it
+
+The report is sent by email, through the email delivery service Resend, to the person who maintains this tool. Resend is based in the United States. Your email address is used only so we can reply to you. The dashboard does not store your report or your email address, and does not record them in its logs. You can send a report without giving an email address. Please do not include personal or resident details in a report.
+
 ---
 
 ## How We Use Your Information
