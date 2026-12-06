@@ -25,16 +25,17 @@ SOURCE_DIR = os.path.join(DATA_DIR, "source")
 # Powers the in-app "report a data issue / feature request" form. All optional:
 # when RESEND_API_KEY is unset the form degrades to a "not configured yet"
 # message instead of failing, so the app runs without any mail setup.
-# See feedback_service.py for how these are used.
+# Decision: ADRs/ADR-009-feedback-email-via-resend.md. Setup steps:
+# DEPLOYMENT.md, "Feedback form email (Resend)". Used by feedback_service.py.
 #   FEEDBACK_FORM_ENABLED — master switch for showing the form at all. Defaults
-#                         off so the form stays hidden in production until the
-#                         Resend + Cloudflare email delivery is set up (see the
-#                         feedback-form handoff plan / future ADR). Flip to a
-#                         truthy value ("1"/"true"/"yes"/"on") to reveal it.
-#   RESEND_API_KEY      — Resend API key (https://resend.com). Unset => form off.
-#   FEEDBACK_FROM_EMAIL — verified Resend sender. The sandbox default works the
-#                         moment a key is added; swap to a verified domain later.
-#   FEEDBACK_TO_EMAIL   — maintainer inbox that receives reports.
+#                         off. Set to "1"/"true"/"yes"/"on" to show it.
+#   RESEND_API_KEY      — Resend API key, sending access only, held in Railway
+#                         variables. Unset => the form sends nothing.
+#   FEEDBACK_FROM_EMAIL — sender on a domain verified in Resend. The default is
+#                         Resend's sandbox sender, which only delivers to the
+#                         Resend account owner.
+#   FEEDBACK_TO_EMAIL   — inbox that receives reports. Shown to users when
+#                         sending is unavailable, so it must be safe to publish.
 FEEDBACK_FORM_ENABLED = os.environ.get("FEEDBACK_FORM_ENABLED", "").strip().lower() in (
     "1",
     "true",

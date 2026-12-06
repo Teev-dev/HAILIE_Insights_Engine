@@ -42,6 +42,30 @@ No environment variables are required for a basic deployment. The baked-in datab
 |-------------|----------|-------------------|--------------------------------------------------|
 | `PORT`      | Auto     | `8501`            | Injected by Railway automatically. Do not set manually. |
 | `DATA_PATH` | No       | `./data` (in image) | Path to directory containing `hailie_analytics_v2.duckdb`. Set this to use a persistent volume. |
+| `FEEDBACK_FORM_ENABLED` | No | off | Set to `true` to show the feedback form. See [Feedback form email (Resend)](#feedback-form-email-resend). |
+| `RESEND_API_KEY` | For the form | none | Resend API key with sending access only. Without it the form says it is not switched on yet. |
+| `FEEDBACK_FROM_EMAIL` | For the form | Resend sandbox sender | Sender on a domain verified in Resend, e.g. `HAILIE Insights <noreply@example.org>`. |
+| `FEEDBACK_TO_EMAIL` | For the form | `guy@housingai.org` | Inbox that receives reports. Shown to users if sending is unavailable, so use an address that can be public. |
+
+## Feedback form email (Resend)
+
+The "Spotted a data issue or want to suggest a feature?" form emails reports through [Resend](https://resend.com). The decision is recorded in `ADRs/ADR-009-feedback-email-via-resend.md`. The form is hidden until `FEEDBACK_FORM_ENABLED` is set, and the rest of the app does not depend on it.
+
+For now the form sends from the maintainer's own domain, and reports go to an address on that domain that forwards to the maintainer's inbox. On handover to HAILIE, repeat these steps with a HAILIE domain and a HAILIE-owned Resend account.
+
+1. **Make the receiving address work.** Send a test email to the address you will use as `FEEDBACK_TO_EMAIL` and confirm it arrives. With Dynadot email forwarding, the forwarding rule must name the exact alias (e.g. `mail`); a bounce saying `550 recipient unrecognized` means the alias does not match a rule.
+2. **Verify the sending domain in Resend.** In Resend, open **Domains**, add the domain, and add the records it lists to the domain's DNS: a DKIM TXT record at `resend._domainkey`, and an MX and an SPF TXT record at the `send` subdomain. They do not change the domain's own MX, so forwarding keeps working. Keep any existing SPF record at the root. Optionally add a DMARC TXT record at `_dmarc` (`v=DMARC1; p=none;`). Click **Verify**; DNS can take from minutes to a few hours.
+3. **Create the API key.** In Resend, open **API Keys**, create a key with **Sending access**, restricted to the verified domain. Copy it straight into Railway. Never commit it or paste it into chat or tickets; the gitleaks pre-commit hook will block it in a tracked file.
+4. **Set the Railway variables** on the service:
+   - `RESEND_API_KEY` = the key
+   - `FEEDBACK_FROM_EMAIL` = `HAILIE Insights <noreply@your-domain>`
+   - `FEEDBACK_TO_EMAIL` = the receiving address from step 1
+   - `FEEDBACK_FORM_ENABLED` = `true`
+
+   Railway redeploys when variables change.
+5. **Test.** Open the app, submit a report with your own email in the optional field, and check that it arrives, that **Reply** goes to the email you entered, and that the Resend dashboard shows it as delivered. To test locally first, set the same four variables in your shell before `streamlit run app.py`.
+
+**To switch the form off**, remove `FEEDBACK_FORM_ENABLED` (or set it to `false`). **To change the sender or recipient**, change the variables; no code change is needed. When replacing a key, revoke the old one in Resend.
 
 ## Persistent Disk Setup (Production)
 
